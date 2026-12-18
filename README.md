@@ -1,6 +1,6 @@
 # DEEP ΔΙΑΣΤΗΜΑ
 
-**DEEP DIASTEMA V1** is Radio Deep Underground’s first broadcast processing plug-in, built for independent internet radio stations running AzuraCast.
+**DEEP DIASTEMA V1** is Radio Deep Underground’s first broadcast processing plug-in. It’s designed for independent stations that use AzuraCast to stream **deep house and other electronic music**.
 
 > **In development.** No public download yet. We’ve tested a first installation on an isolated AzuraCast station using a silent source.
 
