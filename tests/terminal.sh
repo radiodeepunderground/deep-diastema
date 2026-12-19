@@ -15,7 +15,7 @@ test -s "$tmp/commands"
 
 # The README pins the public release while the local kit can be newer.
 # Check both public pins before using the local digest in the simulated download.
-published=c7a0e4637ad8172d4712f65ca25f19b6322302caa2524b02747a75de80c9529d
+published=e4c7101dd78d9f8e2feb1fe6ca5f1539a5183fb0de0110131703408fb40114a7
 [[ $(grep -Fxc "  sha=$published" README.md) == 2 ]]
 grep -Fxq "  sha=$published" "$tmp/commands"
 sha256sum -c deep.sh.sha256
