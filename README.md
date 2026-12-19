@@ -43,7 +43,7 @@ For a fresh installation, DEEP keeps the current local AzuraCast image and stati
 
 Run this block in Bash on the Linux server under the account you will use for maintenance. No GitHub account, Git installation or SSH key is required.
 
-The command downloads the [installer with automatic container recreation](https://github.com/radiodeepunderground/deep-diastema/blob/1b83924dc8c3eaf19bacdbf15f7fd16f3ba2f9ed/deep.sh) from a fixed revision and verifies its SHA-256 before running it. It stops if the download fails, the checksum differs or `~/deep-diastema` already exists. The original v0.19 release predates automatic recreation.
+The command downloads `deep.sh` from the [latest GitHub release](https://github.com/radiodeepunderground/deep-diastema/releases/latest) and checks it against the SHA-256 in this README before running it. It stops if the download fails, the checksum differs or `~/deep-diastema` already exists. If verification fails, check the latest README and release notes before retrying.
 
 ```bash
 (
@@ -52,9 +52,13 @@ The command downloads the [installer with automatic container recreation](https:
   cd "$HOME"
   tmp=$(mktemp .deep-XXXXXXXX)
   trap 'rm -f -- "$tmp"' EXIT
-  curl -fsSL --proto '=https' --proto-redir '=https' \
-    https://raw.githubusercontent.com/radiodeepunderground/deep-diastema/1b83924dc8c3eaf19bacdbf15f7fd16f3ba2f9ed/deep.sh -o "$tmp"
-  printf '%s  %s\n' '034d8365f3be6502d595abe041229f97d244bd8eea18d6e03fae4ff38b2f6494' "$tmp" | sha256sum -c -
+  sha=034d8365f3be6502d595abe041229f97d244bd8eea18d6e03fae4ff38b2f6494
+  repo=https://github.com/radiodeepunderground/deep-diastema
+  url=$(curl -fsS --proto '=https' -o /dev/null -w '%{redirect_url}' \
+    "$repo/releases/latest/download/deep.sh")
+  [[ "$url" == "$repo"/releases/download/*/deep.sh ]] || exit 1
+  curl -fsSL --proto '=https' --proto-redir '=https' "$url?sha256=$sha" -o "$tmp"
+  printf '%s  %s\n' "$sha" "$tmp" | sha256sum -c -
   mkdir -m 700 deep-diastema
   mv "$tmp" deep-diastema/deep.sh
   bash deep-diastema/deep.sh install
