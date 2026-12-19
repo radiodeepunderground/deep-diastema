@@ -12,15 +12,26 @@ The local tests use generated signals. Run `bash tests/offline.sh` for the porta
 | [Web export](../tests/clip16.cjs) | Equality of the Signature export and installer block, both MP3 gains in every factory export and independent sample and true-peak indicators. |
 | [Installer recovery](../tests/install_recovery.sh) | Simulated HTTPS failure, cleanup, successful retry and refusal to overwrite an existing installation. |
 
-**Release checks.** The [terminal test](../tests/terminal.sh) substitutes a local copy for the download. It checks the success path, an incomplete download, a checksum mismatch and an existing directory. The [removal tests](../tests/uninstall.py) simulate the target checks, user cancellation, rollback, persistence and successful removal. Neither test deploys anything.
+**Release checks.** The [terminal test](../tests/terminal.sh) substitutes a local copy for the download. It checks the success path, an incomplete download, a checksum mismatch and an existing directory. The [removal tests](../tests/uninstall.py) simulate the target checks, user cancellation, rollback, persistence and successful removal. The [purge tests](../tests/purge.py) use temporary files and simulated Docker responses to check unexpected files, symlinks, cancellation, changed plans and volume ownership. These checks do not deploy anything.
 
-The local bypass test reached −0.087 dBFS in both cases. This is a sample peak on these inputs. It does not establish a universal true-peak ceiling. The neutral WAV test compared 48,000 stereo frames bit for bit. A full installation on an isolated Linux station, listening tests and live encoder measurements remain open for this revision.
+The local bypass test reached −0.087 dBFS in both cases. This is a sample peak on these inputs. It does not establish a universal true-peak ceiling. The neutral WAV test compared 48,000 stereo frames bit for bit.
 
-## Earlier station trials
+## Isolated station trials
 
-An earlier development kit was tested with a silent source on an isolated AzuraCast station. A transition from AzuraCast 0.24.0 to 0.24.1 with Liquidsoap 2.4.6 preserved the preset bank and all 35 startup values. A separate fresh installation with Liquidsoap 2.4.7 survived recreation with the same container image. These tests predate the new installer sequence.
+These four trials used silent sources on isolated AzuraCast stations. They verified installation, saved settings and stream formats on the builds identified below.
 
-An earlier engine was also measured on two existing MP3 streams over consecutive six-minute and three-minute windows. The configured limiter ceiling was −2.7 dBTP. The following maxima are historical observations after decoding.
+| Trial | Environment and observations |
+| --- | --- |
+| First installation | Ubuntu 24.04 and Liquidsoap 2.4.7. Recreating the container with the same image preserved all 35 settings. Both MP3 outputs ran at 128 and 256 kbps. |
+| AzuraCast upgrade | AzuraCast 0.24.0 to 0.24.1 with Liquidsoap 2.4.6 throughout. Both presets and all 35 settings survived. Both MP3 outputs worked, and DEEP could be switched off and on without editing Liquidsoap. |
+| Purge and reinstall | Liquidsoap 2.4.7. Purge restored the original AutoDJ settings and preserved the main Compose file and AzuraCast volumes. Reinstallation created a new certificate and new DEEP volumes. After container recreation, all 35 settings matched the startup preset and both stereo MP3 outputs ran at 44.1 kHz. A separate purge after uninstall left the station processes running. |
+| Installation from GitHub | The Linux test host cloned [commit 9889888](https://github.com/radiodeepunderground/deep-diastema/commit/98898883c5f4993ef3e298f059c0da7b95c008fb) using a temporary read-only key. We verified the checksum, revoked the key and confirmed that access stopped. After installation and container recreation, all 35 settings matched the preset and both MP3 outputs were available. |
+
+The v0.19 package was rebuilt after a code cleanup in `purge.py`. The trials above predate that rebuild. The rebuilt package has been checked offline. Repeat the end-to-end installation on an isolated station before live use. Use the original installer for maintenance because purge verifies the source files in the installed kit.
+
+## Earlier measurements with program audio
+
+An earlier engine was measured on two existing MP3 streams over consecutive six-minute and three-minute windows. The configured limiter ceiling was −2.7 dBTP. The following maxima are historical observations after decoding.
 
 | MP3 bitrate | Pre-encoder gain | Highest decoded true peak |
 | --- | ---: | ---: |
@@ -29,7 +40,6 @@ An earlier engine was also measured on two existing MP3 streams over consecutive
 
 Repeat these measurements with the new gain placement. Use the same authorized audio at matched loudness to compare kick attack, bass definition, mono compatibility and fatigue. Check the decoded streams separately from the dashboard meters.
 
-
 ## Preparing the release
 
-Build with `python3 -B tools/pack_linux.py`. Compare the printed SHA-256 with the checksum in the README terminal command. Use the exact same `build/deep.sh` file for the release and attach `build/deep.sh.sha256` for manual verification. The archive uses fixed timestamps and uncompressed entries to keep the digest independent of the compression library. Check the public download against the digest before announcing availability.
+Build with `python3 -B tools/pack_linux.py`. Compare the output with the tracked `deep.sh` and `deep.sh.sha256`. Verify that the README terminal command and release notes both use the same SHA-256. Use the exact same `build/deep.sh` file for the release and attach `build/deep.sh.sha256` for manual verification. The archive uses fixed timestamps and uncompressed entries to keep the digest independent of the compression library. Check the public download against the digest before announcing availability.
