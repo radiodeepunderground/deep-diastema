@@ -39,13 +39,11 @@ For a fresh installation, DEEP keeps the current local AzuraCast image and stati
 - One running AzuraCast station with persistent configuration, Liquidsoap 2.4.x and two MP3 outputs using `libmp3lame` at 128 and 256 kbps. DEEP uses shared encoders for both.
 - No pending station changes, an empty Liquidsoap custom field before the encoders, and TCP port 8443 available on the server’s private IPv4 address for HTTPS controls.
 
-### Download and verify v0.19
+### Download and verify the installer
 
-**Private repository.** While this repository is private, use [deep.sh](deep.sh) and [deep.sh.sha256](deep.sh.sha256) from the same commit with the [manual installation steps](docs/Linux.md#build-locally). The download block below requires a matching public release.
+Run this block in Bash on the Linux server under the account you will use for maintenance. No GitHub account, Git installation or SSH key is required.
 
-Run this block in Bash on the Linux server under the account you will use for maintenance. No Git setup or SSH key is required.
-
-The command downloads `deep.sh` from the [latest public release](https://github.com/radiodeepunderground/deep-diastema/releases/latest) and verifies the v0.19 SHA-256 before creating the private directory `~/deep-diastema`. It stops if the release is unavailable, the checksum differs or the directory already exists.
+The command downloads the [installer with automatic container recreation](https://github.com/radiodeepunderground/deep-diastema/blob/1b83924dc8c3eaf19bacdbf15f7fd16f3ba2f9ed/deep.sh) from a fixed revision and verifies its SHA-256 before running it. It stops if the download fails, the checksum differs or `~/deep-diastema` already exists. The original v0.19 release predates automatic recreation.
 
 ```bash
 (
@@ -55,7 +53,7 @@ The command downloads `deep.sh` from the [latest public release](https://github.
   tmp=$(mktemp .deep-XXXXXXXX)
   trap 'rm -f -- "$tmp"' EXIT
   curl -fsSL --proto '=https' --proto-redir '=https' \
-    https://github.com/radiodeepunderground/deep-diastema/releases/latest/download/deep.sh -o "$tmp"
+    https://raw.githubusercontent.com/radiodeepunderground/deep-diastema/1b83924dc8c3eaf19bacdbf15f7fd16f3ba2f9ed/deep.sh -o "$tmp"
   printf '%s  %s\n' '034d8365f3be6502d595abe041229f97d244bd8eea18d6e03fae4ff38b2f6494' "$tmp" | sha256sum -c -
   mkdir -m 700 deep-diastema
   mv "$tmp" deep-diastema/deep.sh
