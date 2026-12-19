@@ -28,7 +28,9 @@ The current kit targets one AzuraCast station running Docker Compose and Liquids
 
 ## Install from the Linux terminal
 
-> **Before you start**, back up the station, its Compose files and your current processor settings. Test off air first. DEEP replaces any processor selected in AutoDJ and enables encoder sharing. Expect a brief AutoDJ interruption during installation and whenever DEEP is enabled or disabled.
+> **Schedule downtime before installing.** Back up the station, Compose files and current processor settings. After confirmation, `bash deep.sh install` automatically recreates the AzuraCast container. **All streams on that service will be interrupted.** Test off air first.
+
+For a fresh installation, DEEP keeps the current local AzuraCast image and station volumes. It waits for AutoDJ to return and verifies both read-only mounts before enabling DEEP. The installer replaces the selected AutoDJ processor and enables shared encoders. You do not need to run a separate Docker Compose command. Existing installations are not migrated automatically.
 
 **Requirements**
 
@@ -38,6 +40,8 @@ The current kit targets one AzuraCast station running Docker Compose and Liquids
 - No pending station changes, an empty Liquidsoap custom field before the encoders, and TCP port 8443 available on the server’s private IPv4 address for HTTPS controls.
 
 ### Download and verify v0.19
+
+**Private repository.** While this repository is private, use [deep.sh](deep.sh) and [deep.sh.sha256](deep.sh.sha256) from the same commit with the [manual installation steps](docs/Linux.md#build-locally). The download block below requires a matching public release.
 
 Run this block in Bash on the Linux server under the account you will use for maintenance. No Git setup or SSH key is required.
 
@@ -52,7 +56,7 @@ The command downloads `deep.sh` from the [latest public release](https://github.
   trap 'rm -f -- "$tmp"' EXIT
   curl -fsSL --proto '=https' --proto-redir '=https' \
     https://github.com/radiodeepunderground/deep-diastema/releases/latest/download/deep.sh -o "$tmp"
-  printf '%s  %s\n' '5d288e641167e217ea3487b903622fd6654ce809dbe627e0127e06675407df8f' "$tmp" | sha256sum -c -
+  printf '%s  %s\n' '034d8365f3be6502d595abe041229f97d244bd8eea18d6e03fae4ff38b2f6494' "$tmp" | sha256sum -c -
   mkdir -m 700 deep-diastema
   mv "$tmp" deep-diastema/deep.sh
   bash deep-diastema/deep.sh install
@@ -61,7 +65,7 @@ The command downloads `deep.sh` from the [latest public release](https://github.
 
 Check the station name and private network, then retype the server IP to confirm. The installer configures Liquidsoap and saves **RDU Signature Deep Punch** as the startup preset. Keep the web password, HTTPS fingerprint, original script and maintenance directory.
 
-If you prefer to transfer the files yourself, download [deep.sh](deep.sh) and [deep.sh.sha256](deep.sh.sha256) from the same revision and follow the [manual installation steps](docs/Linux.md#build-locally).
+Keep your original installer for maintenance. This change applies to fresh installations. Running the installer again on an existing deployment stops without recreating the container.
 
 ## Open DEEP in your browser
 
@@ -73,7 +77,7 @@ The installer prints the exact address and certificate fingerprint. Compare the 
 cd "$HOME/deep-diastema" && bash deep.sh check
 ```
 
-Check the preset and the −2.7 dBTP ceiling in the dashboard. Verify both decoded MP3 streams and measure their peaks separately. If two mounts are pending, follow the [container recreation notes](docs/Linux.md#confirm-and-check-the-installation).
+The first check should confirm read-only mounts and matching checksums for both `deepdiastemaserver.so` and `rdu-control-016`. If either check fails, review the [recovery notes](docs/Linux.md#confirm-and-check-the-installation) before retrying. Verify the preset and the −2.7 dBTP ceiling in the dashboard, then measure the decoded peaks on both MP3 streams separately.
 
 ## Linux commands
 
@@ -82,7 +86,7 @@ Run these commands from `~/deep-diastema` as the original installation user. Sav
 | Command | What it does |
 | --- | --- |
 | `bash deep.sh --help` | List the available commands and options. |
-| `bash deep.sh install` | Install DEEP on a fresh station or reinstall after a purge. This restarts AutoDJ. |
+| `bash deep.sh install` | Install DEEP on a fresh station or reinstall after a purge. Automatically recreate the AzuraCast container and verify both mounts. All streams on the service are interrupted. |
 | `bash deep.sh check` | Check files, mounts, web controls, the engine, startup preset and configured stream gains. Exit code 2 flags discrepancies. |
 | `bash deep.sh repair` | Review proposed repairs and confirm before restoring missing files or restarting stopped web controls. |
 | `bash deep.sh off` | Restore the saved AutoDJ settings and remove the DEEP block. Keep DEEP and its presets installed. |
@@ -116,7 +120,7 @@ Other tracks may peak higher. To judge kick attack and bass definition, we still
 
 ## Compatibility & Testing
 
-We tested earlier development builds on isolated AzuraCast stations using silence. The [validation notes](docs/Validation.md#isolated-station-trials) record four trials covering installation, container recreation, an AzuraCast upgrade, removal and reinstallation. The station tests verified settings and stream formats.
+In an isolated test with Liquidsoap 2.4.7 and Docker Compose 2.40.3, the installer recreated the container automatically. The first `bash deep.sh check` reported zero discrepancies. Both mounts were active, all 35 settings matched the startup preset and both MP3 outputs were available. See the [validation notes](docs/Validation.md#isolated-station-trials) for the test conditions and limits.
 
 For the v0.19 installer, the offline suite checks the terminal instructions, dashboard, installation recovery, removal and purge with simulated station responses. Test this exact build off air before using it on a live station. Listening comparisons at matched loudness and measurements of both decoded streams are still needed.
 
