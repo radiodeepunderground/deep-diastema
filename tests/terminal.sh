@@ -15,7 +15,7 @@ test -s "$tmp/commands"
 
 curl(){
     [[ $1 == -fsSL && $2 == --proto && $3 == '=https' && $4 == --proto-redir && $5 == '=https' ]]
-    [[ $6 == https://github.com/radiodeepunderground/deep-diastema/releases/latest/download/deep.sh ]]
+    [[ $6 == https://raw.githubusercontent.com/radiodeepunderground/deep-diastema/1b83924dc8c3eaf19bacdbf15f7fd16f3ba2f9ed/deep.sh ]]
     [[ $7 == -o ]]
     case "$scenario" in
         missing) return 22 ;;
