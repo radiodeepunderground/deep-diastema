@@ -28,7 +28,7 @@ The current kit targets one AzuraCast station running Docker Compose and Liquids
 
 ## Install v0.19 on Linux
 
-> **Schedule downtime before installing.** Back up the station, Compose files and current processor settings. After confirmation, `bash deep.sh install` automatically recreates the AzuraCast container. **All streams on that service will be interrupted.** Test off air first.
+> **Schedule downtime before installing.** Back up the station, Compose files and current processor settings. After confirmation, `bash deep.sh install` automatically recreates the AzuraCast container. **All streams on that service will be interrupted.** In our [v0.19 test](#compatibility--testing), both MP3 streams were unavailable locally for **about 15 seconds** during container recreation. Allow extra time and test off air first.
 
 For a fresh installation, DEEP keeps the current local AzuraCast image and station volumes. It waits for AutoDJ to return and verifies both read-only mounts before enabling DEEP. The installer replaces the selected AutoDJ processor and enables shared encoders. You do not need to run a separate Docker Compose command. Existing installations are not migrated automatically.
 
@@ -71,6 +71,8 @@ For a manual installation, download [deep.sh](https://github.com/radiodeepunderg
 <summary>Alternative for users following the latest release</summary>
 
 ## Install from the Linux terminal
+
+> **Plan for a stream interruption.** During our [v0.19 test](#compatibility--testing), the full installation took 1 minute 45 seconds. Both MP3 streams were unavailable locally for about 15 seconds.
 
 This alternative resolves the [latest GitHub release](https://github.com/radiodeepunderground/deep-diastema/releases/latest) and checks the downloaded file against the SHA-256 below. If the latest release changes, the check can fail. For v0.19, use the [version-specific command](#install-v019-on-linux) above. Run only one installation method.
 
@@ -149,7 +151,20 @@ Other tracks may peak higher. To judge kick attack and bass definition, we still
 
 ## Compatibility & Testing
 
-In an isolated test with Liquidsoap 2.4.7 and Docker Compose 2.40.3, the installer recreated the container automatically. The first `bash deep.sh check` reported zero discrepancies. Both mounts were active, all 35 settings matched the startup preset and both MP3 outputs were available. See the [validation notes](docs/Validation.md#isolated-station-trials) for the test conditions and limits.
+We ran the [latest-release command](#install-from-the-linux-terminal) unchanged on an isolated Ubuntu 24.04.5 x86_64 station with Docker Compose 2.40.3 and Liquidsoap 2.4.7. GitHub served v0.19. The installer matched the SHA-256 in this README and the release checksum file. Download, compilation and installation took **105 seconds** in total.
+
+**Stream interruption during automatic container recreation**
+
+| MP3 output | Estimated local downtime |
+| --- | ---: |
+| 128 kbps | 15.41 s |
+| 256 kbps | 15.29 s |
+
+We paused one second between local requests for 1,024 bytes from each stream. Both probes recorded 14 consecutive failures. We timed each gap from the start of the first failed request to the start of the next successful one. Listener buffering and server conditions can change the audible gap.
+
+The first `bash deep.sh check` reported zero discrepancies. Both read-only mounts were active, all 35 settings matched **RDU Signature Deep Punch**, and the HTTPS dashboard received live meter data. Both outputs returned in stereo at 44.1 kHz. A second installation attempt stopped without restarting either container.
+
+The station used silence. See the [validation notes](docs/Validation.md#isolated-station-trials) for earlier trials.
 
 For the v0.19 installer, the offline suite checks the terminal instructions, dashboard, installation recovery, removal and purge with simulated station responses. Test this exact build off air before using it on a live station. Listening comparisons at matched loudness and measurements of both decoded streams are still needed.
 
