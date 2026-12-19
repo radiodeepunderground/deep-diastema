@@ -48,12 +48,11 @@ fi
 python3 -B deploy/server/rdu_profile.py field > "$state/signature.liq"
 signature_action preview
 url="https://$host:8443/"
-stage_module(){
+verify_module(){
 [[ $(docker inspect -f '{{.Id}}' azuracast) == "$cid" ]]
 for path in /usr/local/bin/rdu-control-016 "$target"; do
  file=out/${path##*/}
  sha=$(sha256sum "$file" | cut -d' ' -f1)
- if ! docker exec -u 0 "$cid" test -e "$path"; then docker cp "$file" "$cid:$path"; fi
  az sha256sum "$path" | grep "^$sha "
 done
 az liquidsoap -h ladspa.deepdiastemaserver > out/check
@@ -159,8 +158,14 @@ echo 'Conserve le mot de passe ci-dessous dans ton trousseau. Ne le partage pas.
 printf 'Mot de passe privé : %s\n' "$password"
 
 [[ $(docker inspect -f '{{.Id}}' azuracast) == "$cid" ]]
-python3 -B deploy/server/persist18.py "$cid" publish
-stage_module
+echo 'Recréation du service AzuraCast et vérification des deux montages en lecture seule.'
+cid=$(python3 -B deploy/server/persist18.py "$cid" publish "$host" "$lan")
+[[ -n "$cid" && "$cid" != "${meta[0]}" ]]
+meta[0]=$cid
+printf '%s\n' "${meta[@]}" > "$state/detected"
+verify_module
+verify || { echo 'Régie HTTPS indisponible après recréation.'; exit 1; }
+echo 'Deux montages DEEP actifs. AutoDJ et régie HTTPS disponibles.'
 signature_action preview
 az test ! -e "$station/startup-016"
 python3 -B deploy/server/rdu_profile.py seed | az /usr/local/bin/rdu-control-016 seed

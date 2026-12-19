@@ -12,27 +12,21 @@ import maintenance as svc
 import uninstall
 from maintenance import require, run
 
+# Preserve removal support for the verified kits installed before automatic recreation.
+BEFORE_AUTO_MOUNTS = {
+    "deploy/server/cli_linux.py": "94a6aad2b09b4c96435d8fa0f626136b109d7a6a3568f6d01c5db75a88664f06",
+    "deploy/server/install.sh": "38906e474e53e7f75c1c528f79df3076a7923b33121b0efb61d902ca9280c9a7",
+    "deploy/server/persist18.py": "2b34893d91d88075e49709a0aae0405308e2a283c7f5901dfed27e53d9a3d9f1",
+    "deploy/server/uninstall.py": "b926739e1e77cfba279beb9196412d30a1fed381a247f115adb48df82296db8e",
+    "deploy/server/purge.py": "5896bade3b6773072def83fe567306d96d928030bcb1ed6f18f58a35c0ad92f1",
+}
 TAG = svc.NAME + ":local"
 VOLUMES = [svc.NAME + suffix for suffix in ("-keys", "-data")]
-OUTPUTS = [
-    "activate.liq",
-    "cert.log",
-    "check",
-    "deepdiastemaserver.so",
-    "rdu-control-016",
-    "rdu-watch-016",
-    "returned.html",
-    "settings.h",
-    "private/bank.json",
-    "private/cert.pem",
-    "private/fingerprint",
-    "site/LICENSE",
-    "site/app.py",
-    "site/index16.html",
-    "site/Dockerfile",
-    "site/server.py",
-    "site/preset_bank.py",
-]
+OUTPUTS = """
+activate.liq cert.log check deepdiastemaserver.so rdu-control-016 rdu-watch-016
+returned.html settings.h private/bank.json private/cert.pem private/fingerprint
+site/LICENSE site/app.py site/index16.html site/Dockerfile site/server.py site/preset_bank.py
+""".split()
 
 
 def inventory(root, allowed):
@@ -67,7 +61,7 @@ def local_files(base, paths):
     files = inventory(folder, expected)
     for name in names:
         sha = files[kit / name]
-        require(sha == svc.digest(sources / name) or (
+        require(sha in (svc.digest(sources / name), BEFORE_AUTO_MOUNTS.get(str(name))) or (
             str(name) == "deploy/server/cli_linux.py"
             and sha == "1b5cb5556ed8e1b5683b3952e261b53f86f35f7689fc406f1c7bf87ad91b72ac"
         ), "Kit de maintenance différent ou modifié.")
@@ -172,7 +166,7 @@ def inspect(host, network):
         cmd = ["docker", "exec", cid]
         run(*cmd, "sh", "-ec", 'for f do test ! -e "$f"; done', "sh", *svc.TARGETS)
         text = run(*cmd, "cat", f"/var/azuracast/stations/{slug}/config/liquidsoap.liq")
-        require(not re.search("deepdiastema|rdu_mp3_gain|rdu_trim_mp3_", text, re.IGNORECASE)
+        require(not re.search("deepdiastema|rdu_mp3_gain|rdu_trim_mp3_", text, re.I)
                 and "_backend" in run(*cmd, "sh", "-c",
                     "supervisorctl status | grep '_backend .*RUNNING'"), "Vérifier AutoDJ.")
         p = None

@@ -76,7 +76,8 @@ def install(host, network):
     _, _, slug, *_ = discover.config(host, network)
     print(f"Station {slug} · {host} · régie HTTPS 8443 accessible depuis {network}")
     print(profile.AUTO)
-    print("Installation du module et de la régie avec montages Docker persistants.")
+    print("La recréation du service AzuraCast interrompra tous ses flux.")
+    print("Sauvegardez la station et les fichiers Compose avant de confirmer.")
     if input("Pour installer, retaper l’adresse IP locale > ").strip() != host:
         raise ValueError("Installation annulée.")
     # The self-extracting bundle contains only public kit files. The installer

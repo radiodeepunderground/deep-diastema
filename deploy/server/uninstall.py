@@ -5,6 +5,7 @@ import fcntl
 import json
 import os
 import subprocess as sp
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -67,7 +68,7 @@ def validate_models(full, plain, service, paths):
     require(full == plain, "Une autre option Docker serait modifiée.")
 
 
-def plan(host, network):
+def plan(host, network, *, installing=False):
     import discover
 
     endpoint = svc.STATE / "endpoint"
@@ -118,6 +119,10 @@ def plan(host, network):
     cmd = ["docker", "exec", "-u", "azuracast", cid]
     for dest, (src, sha) in paths.items():
         m = mounted.get(dest)
+        if installing:
+            require(m is None, "Montage DEEP déjà présent.")
+            run(*cmd, "test", "!", "-e", dest)
+            continue
         require(not m or (m["Source"] == str(src) and not m["RW"]), "Montage actif différent.")
         require(run(*cmd, "sha256sum", dest).split()[0] == sha, "Composant actif différent.")
     config = f"/var/azuracast/stations/{slug}/config/liquidsoap.liq"
@@ -194,11 +199,12 @@ def recreate(p, *files):
         ],
         cwd=p["base"],
         check=True,
+        stdout=sys.stderr,
         timeout=240,
     )
 
 
-def confirm_recovery(p):
+def confirm_recovery(p, *, installing=False):
     for _ in range(60):
         az = svc.inspect_service("azuracast")
         require(az["Id"] != p["cid"] and az["Image"] == p["image"], "Conteneur inattendu.")
@@ -212,6 +218,8 @@ def confirm_recovery(p):
                 check=False,
             ).stdout
             if any("_backend " in row and "RUNNING" in row for row in status.splitlines()):
+                if installing:
+                    return az["Id"]
                 run(*cmd, "sh", "-ec", 'for f do test ! -e "$f"; done', "sh", *svc.TARGETS)
                 text = run(*cmd, "cat", p["config"])
                 require(

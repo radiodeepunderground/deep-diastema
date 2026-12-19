@@ -10,6 +10,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+import maintenance as svc
+import uninstall
+
 TARGETS = ("/usr/lib/ladspa/deepdiastemaserver.so", "/usr/local/bin/rdu-control-016")
 
 
@@ -129,7 +132,72 @@ def publish(main, service, build):
         os.link(tmp, dest)
     finally:
         tmp.unlink()
-    print("Montages préparés pour la prochaine recréation de", service, "dans", dest)
+    return dest, json.dumps({"services": {service: {"volumes": volumes}}}, indent=2).encode()
+
+
+def preflight(info, main, service):
+    labels = info["Config"]["Labels"]
+    project = labels["com.docker.compose.project"]
+    require(not main.is_symlink() and not os.getenv("COMPOSE_FILE")
+            and not os.getenv("COMPOSE_PROJECT_NAME"), "Projet Compose personnalisé.")
+    cmd = uninstall.compose(main.parent, project, main)
+    fingerprint = svc.run(*cmd, "config", "--hash", service, cwd=main.parent).split()
+    require(fingerprint == [service, labels["com.docker.compose.config-hash"]],
+            "Configuration Compose modifiée depuis le démarrage. Recréation refusée.")
+    image = config(main)["services"][service]["image"]
+    require(svc.run("docker", "image", "inspect", "-f", "{{.Id}}", image) == info["Image"],
+            "Image différente. Mise à jour implicite refusée.")
+    svc.run("docker", "exec", info["Id"], "sh", "-ec",
+            'for f do test ! -e "$f" && test ! -L "$f" || exit 1; done', "sh", *TARGETS)
+
+
+def check_mounted(info, paths):
+    for dest, (src, _) in paths.items():
+        matches = [v for v in info["Mounts"] if v["Destination"] == dest]
+        require(len(matches) == 1 and matches[0]["Type"] == "bind"
+                and matches[0]["Source"] == str(src) and matches[0]["RW"] is False,
+                "Montage DEEP absent ou modifiable.")
+
+
+def activate(info, main, service, host, network):
+    # The original AutoDJ settings are still active throughout this transaction.
+    original = main.read_bytes()
+    overlay, raw = publish(main, service, Path("out"))
+    attempted = False
+    try:
+        p = uninstall.plan(host, network, installing=True)
+        require(not p["active"] and p["cid"] == info["Id"] and p["main"] == main
+                and p["overlay"] == overlay and p["raw"] == raw and p["service"] == service,
+                "La cible a changé avant recréation.")
+        paths = uninstall.check_overlay(main.parent, service, raw)
+        current = svc.inspect_service("azuracast")
+        require(current["Id"] == info["Id"] and current["State"]["Running"],
+                "Conteneur modifié pendant la préparation.")
+        preflight(current, main, service)
+        require(main.read_bytes() == original and overlay.read_bytes() == raw,
+                "Fichiers Compose modifiés.")
+        attempted = True
+        uninstall.recreate(p, main, overlay)
+        cid = uninstall.confirm_recovery(p, installing=True)
+        check_mounted(svc.inspect_service("azuracast"), paths)
+        require(uninstall.plan(host, network) == dict(p, cid=cid),
+                "Station ou configuration différente après recréation.")
+        return cid
+    except (Exception, KeyboardInterrupt):
+        require(not overlay.is_symlink() and overlay.read_bytes() == raw,
+                "Surcharge modifiée. Vérification manuelle requise.")
+        overlay.unlink()
+        if attempted:
+            require(main.read_bytes() == original and config(main) == p["model"],
+                    "Compose modifié. Reprise automatique refusée.")
+            image = p["model"]["services"][service]["image"]
+            require(svc.run("docker", "image", "inspect", "-f", "{{.Id}}", image) == p["image"],
+                    "Image modifiée. Reprise automatique refusée.")
+            print("Échec des montages. Retour au service précédent.", file=sys.stderr)
+            uninstall.recreate(p, main)
+            uninstall.confirm_recovery(p)
+            print("Reprise AutoDJ sans DEEP confirmée.", file=sys.stderr)
+        raise
 
 
 if __name__ == "__main__":
@@ -140,11 +208,12 @@ if __name__ == "__main__":
         )[0]
         require(info["Id"] == cid, "Conteneur modifié.")
         main, service = layout(info["Config"]["Labels"])
+        preflight(info, main, service)
         if sys.argv[2] == "check":
             check(main, service)
         elif sys.argv[2] == "publish":
-            publish(main, service, Path("out"))
+            print(activate(info, main, service, sys.argv[3], sys.argv[4]))
         else:
             raise ValueError("Opération inconnue.")
-    except (OSError, ValueError, KeyError, sp.CalledProcessError) as err:
+    except (OSError, ValueError, KeyError, sp.SubprocessError) as err:
         raise SystemExit("Persistance Docker interrompue · " + str(err))
