@@ -7,7 +7,7 @@ bash tools/build.sh
 bash tests/wav.sh
 python3 -B tools/pack_linux.py
 bash tests/terminal.sh
-for suite in linux_cli uninstall purge check_server16 rdu_signature rdu_maintenance; do
+for suite in linux_cli auto_mounts uninstall purge check_server16 rdu_signature rdu_maintenance; do
     python3 -B "tests/$suite.py"
 done
 bash tests/install_recovery.sh

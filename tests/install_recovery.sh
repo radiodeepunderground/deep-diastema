@@ -25,7 +25,7 @@ openssl(){
 python3(){
     case "$*" in
         *discover.py*) printf '%s\n' az image station 1000 1000 /station ;;
-        *persist18.py*publish*) touch "$MOCK/published" ;;
+        *persist18.py*publish*) touch "$MOCK/published"; echo replacement ;;
         *persist18.py*) : ;;
         *rdu_profile.py*) echo profile ;;
         *) cat >/dev/null; echo preview ;;
@@ -49,12 +49,13 @@ docker(){
         'volume inspect') cat "$MOCK/$last" ;;
         'volume rm') rm "$MOCK/$last" ;;
         'inspect --type') cat "$MOCK/service" ;;
-        'inspect -f') echo az ;;
+        'inspect -f') if [[ -e $MOCK/published ]]; then echo replacement; else echo az; fi ;;
         'rm -f') [[ $last == temporary ]] || return 33; rm "$MOCK/service" ;;
         'run -d') echo "temporary attempt1" > "$MOCK/service" ;;
-        'run --rm'|'build -q'|'cp '*) : ;;
+        'run --rm'|'build -q') : ;;
         'exec -u') return 1 ;;
         'exec -i')
+            if [[ -e $MOCK/published && $5 != replacement ]]; then return 36; fi
             case "$6" in
                 test) [[ $7 == '!' ]] ;;
                 php) cat >/dev/null ;;
