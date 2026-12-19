@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "dsp_version": "0.5.1",
+  "preset_name": "RDU Signature",
+  "params": {
+    "width_pct": 129.9,
+    "bass_mono_hz": 100,
+    "input_gain_db": 2.21,
+    "output_gain_db": -0.07,
+    "phase_guard": true
+  },
+  "modules": {
+    "space": true
+  },
+  "metadata": {}
+}
