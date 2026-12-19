@@ -4,7 +4,7 @@
 
 **Linux Server Edition 0.19** · DSP 0.11.0 · [GPL-3.0-only](LICENSE)
 
-[Install from the Linux terminal](#install-from-the-linux-terminal) · [Open the dashboard](#open-deep-in-your-browser) · [Check compatibility](#compatibility--testing)
+[Install v0.19 on Linux](#install-v019-on-linux) · [Open the dashboard](#open-deep-in-your-browser) · [Check compatibility](#compatibility--testing)
 
 ![DEEP web controls in Smart mode with the RDU Signature Deep Punch preset, spectrum, stereo scope and output meters](assets/deep-diastema-web.png)
 
@@ -26,7 +26,7 @@ DEEP runs on the Linux server as a separate LADSPA plug-in with its own web cont
 
 The current kit targets one AzuraCast station running Docker Compose and Liquidsoap 2.4.x, with shared MP3 encoders at 256 and 128 kbps and no other broadcast processor active.
 
-## Install from the Linux terminal
+## Install v0.19 on Linux
 
 > **Schedule downtime before installing.** Back up the station, Compose files and current processor settings. After confirmation, `bash deep.sh install` automatically recreates the AzuraCast container. **All streams on that service will be interrupted.** Test off air first.
 
@@ -39,11 +39,40 @@ For a fresh installation, DEEP keeps the current local AzuraCast image and stati
 - One running AzuraCast station with persistent configuration, Liquidsoap 2.4.x and two MP3 outputs using `libmp3lame` at 128 and 256 kbps. DEEP uses shared encoders for both.
 - No pending station changes, an empty Liquidsoap custom field before the encoders, and TCP port 8443 available on the server’s private IPv4 address for HTTPS controls.
 
-### Download and verify the installer
+### Download and verify v0.19
 
-Run this block in Bash on the Linux server under the account you will use for maintenance. No GitHub account, Git installation or SSH key is required.
+Use the updated installer attached to [v0.19](https://github.com/radiodeepunderground/deep-diastema/releases/tag/v0.19). The source archives for the original tag predate automatic container recreation. The [source for the updated installer](https://github.com/radiodeepunderground/deep-diastema/tree/1b83924dc8c3eaf19bacdbf15f7fd16f3ba2f9ed) matches the attached script.
 
-The command downloads `deep.sh` from the [latest GitHub release](https://github.com/radiodeepunderground/deep-diastema/releases/latest) and checks it against the SHA-256 in this README before running it. It stops if the download fails, the checksum differs or `~/deep-diastema` already exists. If verification fails, check the latest README and release notes before retrying.
+Run this block in Bash on the Linux server under the account you will use for maintenance. No GitHub account, Git installation or SSH key is required. The URL and checksum are fixed to v0.19. The command stops if the download fails, the checksum differs or `~/deep-diastema` already exists.
+
+```bash
+(
+  set -eu
+  umask 077
+  cd "$HOME"
+  tmp=$(mktemp .deep-XXXXXXXX)
+  trap 'rm -f -- "$tmp"' EXIT
+  sha=034d8365f3be6502d595abe041229f97d244bd8eea18d6e03fae4ff38b2f6494
+  repo=https://github.com/radiodeepunderground/deep-diastema
+  url="$repo/releases/download/v0.19/deep.sh"
+  curl -fsSL --proto '=https' --proto-redir '=https' "$url?sha256=$sha" -o "$tmp"
+  printf '%s  %s\n' "$sha" "$tmp" | sha256sum -c -
+  mkdir -m 700 deep-diastema
+  mv "$tmp" deep-diastema/deep.sh
+  bash deep-diastema/deep.sh install
+)
+```
+
+Check the station name and private network, then retype the server IP to confirm. The installer configures Liquidsoap and saves **RDU Signature Deep Punch** as the startup preset. Keep the web password, HTTPS fingerprint, original script and maintenance directory.
+
+For a manual installation, download [deep.sh](https://github.com/radiodeepunderground/deep-diastema/releases/download/v0.19/deep.sh) and [deep.sh.sha256](https://github.com/radiodeepunderground/deep-diastema/releases/download/v0.19/deep.sh.sha256) together. In a new private `~/deep-diastema` directory, run `sha256sum -c deep.sh.sha256` before `bash deep.sh install`. Continue only if the result is `deep.sh: OK`.
+
+<details>
+<summary>Alternative for users following the latest release</summary>
+
+## Install from the Linux terminal
+
+This alternative resolves the [latest GitHub release](https://github.com/radiodeepunderground/deep-diastema/releases/latest) and checks the downloaded file against the SHA-256 below. If the latest release changes, the check can fail. For v0.19, use the [version-specific command](#install-v019-on-linux) above. Run only one installation method.
 
 ```bash
 (
@@ -65,9 +94,7 @@ The command downloads `deep.sh` from the [latest GitHub release](https://github.
 )
 ```
 
-Check the station name and private network, then retype the server IP to confirm. The installer configures Liquidsoap and saves **RDU Signature Deep Punch** as the startup preset. Keep the web password, HTTPS fingerprint, original script and maintenance directory.
-
-Keep your original installer for maintenance. This change applies to fresh installations. Running the installer again on an existing deployment stops without recreating the container.
+</details>
 
 ## Open DEEP in your browser
 
@@ -101,7 +128,7 @@ Run these commands from `~/deep-diastema` as the original installation user. Sav
 
 ### Remove DEEP or start fresh
 
-Keep the original installer for maintenance. Purge checks the installed files against the copy embedded in that script. Back up the station and any settings you want to keep outside the DEEP directories. Start with the matching `--dry-run` command and check the station name and address. **If DEEP is installed, both removal commands recreate the AzuraCast service and interrupt its streams.** Schedule downtime and verify both streams afterwards.
+Keep the exact script that installed DEEP. Purge compares the installed files with its embedded copy and can reject a different build, even if both are labelled v0.19. Back up the station and any settings you want to keep outside the DEEP directories. Start with the matching `--dry-run` command and check the station name and address. **If DEEP is installed, both removal commands recreate the AzuraCast service and interrupt its streams.** Schedule downtime and verify both streams afterwards.
 
 - **Keep your presets.** Run `bash deep.sh uninstall` and retype the station short name. The retained files will block a fresh installation.
 - **Erase DEEP permanently.** Run `bash deep.sh purge` and type `PURGE` followed by a space and the exact station short name. This deletes the startup settings, presets, credentials, dashboard volumes, local dashboard image tag, DEEP binaries, saved Compose override, maintenance kit and recovery files. You can also run it after `uninstall` to erase the remaining data without another restart.
