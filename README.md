@@ -32,7 +32,7 @@ The installer prints the exact address for your server. To display it again, run
 
 ## Installation
 
-The private test kit includes [deep.sh](deep.sh) and its [SHA-256 checksum](deep.sh.sha256). Download both files from the same commit using GitHub’s **Download raw file** button. The standalone script bundles the source and license. See the [Linux command reference](#linux-commands) for maintenance and removal.
+For a fresh installation from this private repository, use [GitHub over SSH](#private-installation-over-ssh) directly on the Linux server. You can also [download the two files manually](#manual-download). Choose one method. Both use the same standalone installer, which bundles the source and license. See the [Linux command reference](#linux-commands) for maintenance and removal.
 
 > **Before you start**, back up the station, its Compose files and your current processor settings. Test off air first. DEEP replaces any processor selected in AutoDJ and enables encoder sharing. Expect a brief AutoDJ interruption during installation and whenever DEEP is enabled or disabled.
 
@@ -43,7 +43,45 @@ The private test kit includes [deep.sh](deep.sh) and its [SHA-256 checksum](deep
 - One running AzuraCast station with persistent configuration, Liquidsoap 2.4.x and two MP3 outputs using `libmp3lame` at 128 and 256 kbps. DEEP uses shared encoders for both.
 - No pending station changes, an empty Liquidsoap custom field before the encoders, and TCP port 8443 available on the server’s private IPv4 address for HTTPS controls.
 
-**Install the private test build**
+## Private installation over SSH
+
+Use the Linux account that will maintain DEEP. You need Git, the OpenSSH client and read access to this repository. If the server already has an authorized SSH key, skip the key setup.
+
+### Set up read access if needed
+
+1. On the server, run `mkdir -p -m 700 "$HOME/.ssh"`, then generate a dedicated key with `ssh-keygen -t ed25519 -f "$HOME/.ssh/deep_diastema"`. Use an unused filename and keep the private key on the server.
+2. In this repository, open **Settings → Deploy keys → Add deploy key**. Paste only the contents of `~/.ssh/deep_diastema.pub`, leave **Allow write access** unchecked and click **Add key**. See [GitHub’s deploy key guide](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys).
+3. To use that key in this terminal, run `export GIT_SSH_COMMAND='ssh -i ~/.ssh/deep_diastema -o IdentitiesOnly=yes'`. On first connection, compare the host fingerprint with [GitHub’s published fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints) before accepting it.
+
+### Clone, verify and install
+
+Run this block in Bash for a fresh installation. It stops if the destination exists, cloning fails or the checksum does not match. The installer asks you to verify the station and private network before you retype the server IP to confirm.
+
+```bash
+(
+  set -eu
+  umask 077
+  dest="$HOME/deep-diastema"
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    printf 'Already exists: %s\n' "$dest" >&2
+    exit 1
+  fi
+  git clone --depth 1 --branch main --single-branch \
+    git@github.com:radiodeepunderground/deep-diastema.git "$dest"
+  cd "$dest"
+  git rev-parse HEAD
+  sha256sum -c deep.sh.sha256
+  bash deep.sh install
+)
+```
+
+After installation, run `cd "$HOME/deep-diastema" && bash deep.sh check`. Save the new web password and certificate fingerprint. Verify **RDU Signature Deep Punch** and the −2.7 dBTP ceiling in the dashboard. Check both decoded MP3 streams separately.
+
+If you used a temporary deploy key, remove it from GitHub after the download is verified. Run `unset GIT_SSH_COMMAND` if you set it above. Keep the generated `maintenance-*` directory private and out of Git.
+
+## Manual download
+
+Download [deep.sh](deep.sh) and [deep.sh.sha256](deep.sh.sha256) from the same commit using GitHub’s **Download raw file** button.
 
 1. Use the same Linux account for installation and maintenance. Create a private directory with `mkdir -m 700 "$HOME/deep-diastema"` and copy both files there. If the directory already exists, inspect it before proceeding. Run `cd "$HOME/deep-diastema"` and `sha256sum -c deep.sh.sha256`. Continue only if it reports `deep.sh: OK`.
 2. From that directory, run `bash deep.sh install`. Check the station and private network shown, then retype the server’s IP address to confirm.
@@ -54,7 +92,7 @@ The first check may report two pending mounts. They take effect when the contain
 
 ## Install from the Linux terminal
 
-The command below needs a public GitHub release with the matching `deep.sh` asset. Until that release is available, use the [local build instructions](docs/Linux.md#build-locally).
+**Public releases only.** The command below needs a public GitHub release with the matching `deep.sh` asset. For the private repository, use the [SSH instructions](#private-installation-over-ssh) above. You can also [build locally](docs/Linux.md#build-locally).
 
 Run this block in Bash on the Linux server under the account you will use for maintenance. It verifies the download before creating `~/deep-diastema` and stops if that directory already exists.
 
@@ -117,8 +155,9 @@ Other tracks may peak higher. To judge kick attack and bass definition, we still
 
 ## Compatibility & Testing
 
-We ran three tests with silent sources on isolated AzuraCast stations.
+We ran four tests with silent sources on isolated AzuraCast stations.
 
+- **Private installation over SSH.** We cloned [commit 9889888](https://github.com/radiodeepunderground/deep-diastema/commit/98898883c5f4993ef3e298f059c0da7b95c008fb) directly from Linux using a temporary read-only deploy key. We verified the checksum, revoked the key and confirmed that GitHub denied further access. After installation and container recreation, all 35 settings matched the preset and both MP3 outputs were available.
 - **First installation.** On Ubuntu 24.04 with Liquidsoap 2.4.7, we installed DEEP on a fresh station and recreated the container using the same image. All 35 preset settings were intact and both MP3 outputs ran at 128 and 256 kbps.
 - **AzuraCast upgrade.** We upgraded from 0.24.0 to 0.24.1 with Liquidsoap 2.4.6 on both versions. All 35 saved settings and both presets survived the upgrade. We verified both MP3 outputs and switched DEEP off and back on without manually editing Liquidsoap.
 - **Purge and reinstall.** With Liquidsoap 2.4.7, we verified that purge restored the original AutoDJ settings and preserved the main Compose file and AzuraCast volumes. Reinstallation created a new certificate and new DEEP volumes. After container recreation, all 35 settings matched the startup preset and both stereo MP3 outputs ran at 44.1 kHz. A separate purge after uninstall left the station processes running.
