@@ -1,6 +1,6 @@
 # Test DEEP on an isolated AzuraCast station
 
-The installer changes the station’s AutoDJ processing settings, writes a Liquidsoap block and restarts AutoDJ after confirmation. Use an off-air test environment. Keep a backup of the station, its Compose files and the current audio settings.
+After confirmation the installer recreates the AzuraCast service, interrupting all streams on it. It then changes the station’s processing settings, writes the Liquidsoap block and restarts AutoDJ. Use an off-air test environment. Keep a backup of the station, its Compose files and the current audio settings.
 
 ## Supported test setup
 
@@ -44,11 +44,13 @@ Run maintenance commands from `~/deep-diastema` as the original Linux user. If y
 
 Use `--ip` with the local address and CIDR prefix if the host has multiple interfaces. The default prefix is /24. Check the detected station and network before retyping the address. Store the generated password and certificate fingerprint securely.
 
-The installer creates a separate HTTPS dashboard and checks its certificate, authentication and page contents. After verification it stages the persistent mounts, installs the plug-in and records the startup preset. It saves the previous post-processing method and encoder-sharing setting, selects no built-in processor, enables shared encoders and activates DEEP.
+The installer creates a separate HTTPS dashboard and checks its certificate, authentication and page contents. After verification it writes a dedicated override and recreates only the AzuraCast service. Compose uses the current local image without pulling, building or restarting dependencies. The installer waits for AutoDJ, verifies both read-only bind mounts and binary checksums, then activates the plug-in and records the startup preset. It saves the previous post-processing method and encoder-sharing setting, selects no built-in processor, enables shared encoders and activates DEEP.
 
 The installer keeps the source and build files under `~/deep-diastema/maintenance-*/kit`. The active LADSPA module runs in the AzuraCast container. Preserve the Compose override, its adjacent binary directory and the installation account’s state in `~/.local/share/deep-diastema-016`.
 
-Run `bash deep.sh check`. The first check may report two pending mounts. Read-only mounts take effect when the test container is recreated with the Compose override. A restart alone does not apply the override. Back up the station before recreation and check the settings and decoded streams afterwards.
+Run `bash deep.sh check` immediately after installation. Both mounts should be active. Check the settings and both decoded streams. A separate Compose command is unnecessary for a fresh installation.
+
+The installer compares the Compose service hash and local image ID with the running container. It stops if the configuration has drifted or the image tag points to another build. Inspect pending changes before retrying. A failure during recreation or mount verification triggers an attempt to restore the original service if its configuration and image are still unchanged. Keep the maintenance files and credentials if the dashboard has already been created. Check service status and the streams before taking further action. Existing deployments are not automatically migrated.
 
 ## Open the web dashboard
 

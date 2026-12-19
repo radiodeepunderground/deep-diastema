@@ -18,7 +18,7 @@ The local bypass test reached −0.087 dBFS in both cases. This is a sample peak
 
 ## Isolated station trials
 
-These four trials used silent sources on isolated AzuraCast stations. They verified installation, saved settings and stream formats on the builds identified below.
+These five trials used silent sources on isolated AzuraCast stations. They verified installation, saved settings and stream formats on the builds identified below.
 
 | Trial | Environment and observations |
 | --- | --- |
@@ -26,8 +26,9 @@ These four trials used silent sources on isolated AzuraCast stations. They verif
 | AzuraCast upgrade | AzuraCast 0.24.0 to 0.24.1 with Liquidsoap 2.4.6 throughout. Both presets and all 35 settings survived. Both MP3 outputs worked, and DEEP could be switched off and on without editing Liquidsoap. |
 | Purge and reinstall | Liquidsoap 2.4.7. Purge restored the original AutoDJ settings and preserved the main Compose file and AzuraCast volumes. Reinstallation created a new certificate and new DEEP volumes. After container recreation, all 35 settings matched the startup preset and both stereo MP3 outputs ran at 44.1 kHz. A separate purge after uninstall left the station processes running. |
 | Installation from GitHub | The Linux test host cloned [commit 9889888](https://github.com/radiodeepunderground/deep-diastema/commit/98898883c5f4993ef3e298f059c0da7b95c008fb) using a temporary read-only key. We verified the checksum, revoked the key and confirmed that access stopped. After installation and container recreation, all 35 settings matched the preset and both MP3 outputs were available. |
+| Automatic container recreation | The current v0.19 installer on Ubuntu 24.04 x86_64, Docker Compose 2.40.3 and Liquidsoap 2.4.7 took 108 seconds in total. Stream downtime was not measured. The first check verified both read-only mounts and all 35 preset values. Both stereo MP3 outputs ran at 44.1 kHz and 256 or 128 kbps. |
 
-The v0.19 package was rebuilt after a code cleanup in `purge.py`. The trials above predate that rebuild. The rebuilt package has been checked offline. Repeat the end-to-end installation on an isolated station before live use. Use the original installer for maintenance because purge verifies the source files in the installed kit.
+The first four trials used earlier builds. The automatic recreation trial used `deep.sh` with SHA-256 `034d8365f3be6502d595abe041229f97d244bd8eea18d6e03fae4ff38b2f6494`. The image ID, main Compose file and AzuraCast volumes stayed unchanged. A duplicate installation attempt stopped without restarting either container. [Offline tests](../tests/auto_mounts.py) simulated changes to the Compose configuration, a different image, missing or writable mounts and rollback. Use the original installer for maintenance because purge verifies the source files in the installed kit.
 
 ## Earlier measurements with program audio
 
