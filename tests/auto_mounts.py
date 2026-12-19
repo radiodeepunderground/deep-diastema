@@ -50,6 +50,7 @@ with tempfile.TemporaryDirectory() as work:
 
     args = (info, main, "web", "host", "lan")
     with (
+        patch.object(mounts.sp, "run", side_effect=mounts.sp.TimeoutExpired("docker", 3)) as observer,
         patch.object(mounts, "publish", side_effect=publish),
         patch.object(mounts, "preflight"),
         patch.object(mounts, "config", return_value=plain),
@@ -62,7 +63,7 @@ with tempfile.TemporaryDirectory() as work:
     ):
         plan.return_value = dict(p, cid="unexpected")
         rejected(mounts.activate, *args)
-        assert not overlay.exists() and not recreate.called
+        assert not overlay.exists() and not recreate.called and not observer.called
         plan.return_value = p
         inspect.side_effect = [info, {"Mounts": binds[:1]}]
         rejected(mounts.activate, *args)
@@ -74,6 +75,8 @@ with tempfile.TemporaryDirectory() as work:
         plan.side_effect = [p, dict(p, cid="after")]
         assert mounts.activate(*args) == "after"
         recreate.assert_called_once_with(p, main, overlay)
+        assert observer.call_count == 2
+        assert observer.call_args.args[0][:4] == ["docker", "exec", "-d", "before"]
         assert overlay.read_bytes() == raw
 
 print("OK Compose drift, image, target, two read-only mounts, rollback and new ID")
