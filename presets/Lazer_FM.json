@@ -1,0 +1,47 @@
+{
+  "dsp_version" : "0.10.0",
+  "metadata" : {
+
+  },
+  "modules" : {
+    "space" : true
+  },
+  "params" : {
+    "air_db" : 0,
+    "attack_ms" : 25,
+    "auto_gain" : 0,
+    "bass_db" : 0,
+    "bass_mono_hz" : 0,
+    "body_pct" : 0,
+    "ceiling_dbtp" : -2,
+    "clarity_pct" : 0,
+    "declip_pct" : 50,
+    "depth_pct" : 0,
+    "detection_dbfs" : -1.5,
+    "drive_pct" : 0,
+    "high_band_pct" : 0,
+    "input_gain_db" : -6.6613381477509392e-16,
+    "lazer_pct" : 65,
+    "limiter" : 1,
+    "lookahead_ms" : 3,
+    "low_band_pct" : 0,
+    "max_gain_db" : 6,
+    "mid_db" : 0,
+    "multiband_pct" : 0,
+    "output_gain_db" : -6.6613381477509392e-16,
+    "phase_guard" : true,
+    "punch_pct" : 0,
+    "ratio" : 1.5,
+    "release_ms" : 200,
+    "restore" : 0,
+    "restore_mix_pct" : 50,
+    "sensitivity_pct" : 40,
+    "target_lufs" : -14,
+    "threshold_db" : -18,
+    "treble_db" : 0,
+    "warmth_pct" : 0,
+    "width_pct" : 100
+  },
+  "preset_name" : "Lazer FM",
+  "schema_version" : 7
+}

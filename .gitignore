@@ -1,0 +1,47 @@
+# Linux builds and distribution kits
+/build/
+/out/
+/dist/
+/deep.sh
+*.o
+*.so
+*.a
+*.zip
+*.tar*
+# Local files and recording sessions
+/Voix/
+/design/
+._*
+.[A-Z]*_Store
+/presets/WebControl/
+*.pdf
+*.bak
+*.wav
+*.aif*
+*.flac
+*.mp3
+*.m4a
+*.aac
+*.ogg
+*.raw
+*.mp4
+*.mov
+# Private configuration, runtime state and credentials
+.env*
+*.log
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.cer
+*.lock
+*.sock
+auth.sha256
+bank*.json
+.deep*/
+private/
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/

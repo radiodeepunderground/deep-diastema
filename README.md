@@ -24,6 +24,12 @@ DEEP runs on the Linux server as a separate LADSPA plug-in with its own web cont
 
 The current kit targets one AzuraCast station running Docker Compose and Liquidsoap 2.4.x, with shared MP3 encoders at 256 and 128 kbps and no other broadcast processor active.
 
+## Open DEEP in your browser
+
+Once installed, DEEP runs on your Linux server. You can control the plug-in from a browser on the same private network at **`https://<server-ip>:8443/`**.
+
+The installer prints the exact address for your server. To display it again, run `bash deep.sh check` on that server. See the [sign-in instructions](docs/Linux.md#open-the-web-dashboard).
+
 ## Installation
 
 The private test kit includes [deep.sh](deep.sh) and its [SHA-256 checksum](deep.sh.sha256). Download both files from the same commit using GitHub’s **Download raw file** button. The standalone script bundles the source and license. See the [Linux command reference](#linux-commands) for maintenance and removal.
@@ -45,6 +51,30 @@ The private test kit includes [deep.sh](deep.sh) and its [SHA-256 checksum](deep
 4. Run `bash deep.sh check`. Verify the preset and the −2.7 dBTP ceiling in the web controls, then check both decoded streams. Measure decoded peaks separately.
 
 The first check may report two pending mounts. They take effect when the container is recreated with the Compose override loaded. A restart alone won’t apply them. Run the check again after recreation.
+
+## Install from the Linux terminal
+
+The command below needs a public GitHub release with the matching `deep.sh` asset. Until that release is available, use the [local build instructions](docs/Linux.md#build-locally).
+
+Run this block in Bash on the Linux server under the account you will use for maintenance. It verifies the download before creating `~/deep-diastema` and stops if that directory already exists.
+
+```bash
+(
+  set -eu
+  umask 077
+  cd "$HOME"
+  tmp=$(mktemp .deep-XXXXXXXX)
+  trap 'rm -f -- "$tmp"' EXIT
+  curl -fsSL --proto '=https' --proto-redir '=https' \
+    https://github.com/radiodeepunderground/deep-diastema/releases/latest/download/deep.sh -o "$tmp"
+  printf '%s  %s\n' '46b37e73e840261c4b24ba0acd70612b48e5056beb6a5c89158933be0f33acc2' "$tmp" | sha256sum -c -
+  mkdir -m 700 deep-diastema
+  mv "$tmp" deep-diastema/deep.sh
+  bash deep-diastema/deep.sh install
+)
+```
+
+Confirm the server IP when prompted. Keep the credentials and run `cd "$HOME/deep-diastema" && bash deep.sh check` after installation.
 
 ## Linux commands
 
@@ -94,6 +124,39 @@ We ran three tests with silent sources on isolated AzuraCast stations.
 - **Purge and reinstall.** With Liquidsoap 2.4.7, we verified that purge restored the original AutoDJ settings and preserved the main Compose file and AzuraCast volumes. Reinstallation created a new certificate and new DEEP volumes. After container recreation, all 35 settings matched the startup preset and both stereo MP3 outputs ran at 44.1 kHz. A separate purge after uninstall left the station processes running.
 
 These results apply to the development builds tested. They don’t guarantee compatibility with the latest revision, other AzuraCast versions or a Liquidsoap upgrade. The silent tests verified operation and stream formats. Assessing musical dynamics and decoded peaks requires real program audio.
+
+## Development
+
+### Run the tests
+
+From the repository root, build and run the synthetic audio tests. The WAV test also requires FFmpeg and ffprobe.
+
+```bash
+bash tools/build.sh
+bash tests/wav.sh
+```
+
+For the complete local suite, run `bash tests/offline.sh`. It also uses Python 3.9+, Node.js, the PHP CLI and OpenSSL with `-addext` support. It opens a temporary HTTPS listener on loopback. Docker operations are simulated. No music, station access or audio device is required.
+
+### Signal path
+
+Liquidsoap loads the LADSPA plug-in before the shared encoders. The station preset **RDU Signature Deep Punch** uses Bass Mono at 105 Hz, transient shaping, multiband compression and a limiter set to −2.7 dBTP. Automatic gain is off by default in this preset.
+
+```text
+Stereo input → Restore → Input gain → Spatial and tone controls
+             → Presence → Lazer FM → Multiband → Output gain → Limiter
+             → Per-stream gain → MP3 encoders (AzuraCast only)
+```
+
+The output gain follows compression. Presets from earlier builds can therefore sound different with identical settings. Bypass crossfades over 5 ms to the original signal at the same latency. The original signal can exceed the limiter ceiling.
+
+The [LADSPA adapter](plugins/ladspa/processor.hpp) exposes 35 controls. The station dashboard reads meters after the limiter and before the encoder gains. The [WAV utility](tools/render.sh) runs the spatial stage alone. Use the full plug-in to evaluate dynamics.
+
+## License
+
+The DEEP DIASTEMA source code is licensed under the [GNU General Public License, version 3 only](LICENSE). SPDX identifier `GPL-3.0-only`.
+
+The Linux installer bundles the source and license. No station data, recordings or prebuilt plug-ins are included in this repository.
 
 ## Built with independent stations in mind
 

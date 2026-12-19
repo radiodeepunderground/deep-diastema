@@ -1,0 +1,2541 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DEEP ΔΙΑΣΤΗΜΑ — Server Edition 0.19</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #111315;
+        --panel: #191c1e;
+        --panel2: #151719;
+        --line: #303233;
+        --gold: #d4b680;
+        --muted: #94999c;
+        --text: #e4e2de;
+        --green: #83aa91;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0d0f10;
+        color: var(--text);
+        font:
+          13px/1.4 system-ui,
+          "Inter",
+          "Segoe UI",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 3px;
+      }
+      button {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #232628;
+        color: var(--text);
+        padding: 8px 12px;
+        white-space: nowrap;
+      }
+      button:hover {
+        border-color: #7b6c51;
+      }
+      button.active {
+        border-color: #8f7951;
+        background: #3b3428;
+        color: #f0d4a4;
+      }
+      button[aria-pressed="true"] {
+        color: var(--gold);
+        border-color: #8f7951;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      select {
+        color: var(--text);
+        border: 1px solid var(--line);
+        background: #202325;
+        border-radius: 6px;
+        padding: 8px 30px 8px 10px;
+        min-width: 135px;
+      }
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      .shell {
+        max-width: 1280px;
+        margin: 22px auto;
+        padding: 0 18px;
+      }
+      .plugin {
+        border: 1px solid #353738;
+        border-radius: 13px;
+        background: var(--bg);
+        box-shadow: 0 22px 75px #0009;
+        overflow: hidden;
+      }
+      .head {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 19px 22px;
+        border-bottom: 1px solid var(--line);
+        background: linear-gradient(105deg, #202224, #151719);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-right: auto;
+        min-width: 260px;
+      }
+      .brand canvas {
+        width: 72px;
+        height: 45px;
+      }
+      .brand strong {
+        font-size: 22px;
+        letter-spacing: 2.6px;
+        color: var(--gold);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .brand small {
+        display: block;
+        color: #a49b8d;
+        letter-spacing: 3.5px;
+        font-size: 9px;
+        margin-top: 2px;
+        text-transform: uppercase;
+      }
+      .group {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .group button {
+        min-width: 37px;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 22px;
+        border-bottom: 1px solid var(--line);
+        background: #181b1d;
+        flex-wrap: wrap;
+      }
+      .toolbar .spacer {
+        flex: 1;
+      }
+      .label {
+        font-size: 10px;
+        color: var(--muted);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      .workspace {
+        padding: 16px 22px 20px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.7fr) minmax(230px, 1fr) 118px;
+        gap: 12px;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        overflow: hidden;
+        min-width: 0;
+      }
+      .panel-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.25px;
+      }
+      .panel-title small {
+        font-size: 10px;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .visual canvas {
+        width: 100%;
+        height: 202px;
+        display: block;
+        background: #131517;
+      }
+      .scope canvas {
+        width: 100%;
+        height: 202px;
+        display: block;
+        background: #131517;
+      }
+      .correlation {
+        margin: 10px 14px 13px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .correlation i {
+        display: block;
+        height: 4px;
+        background: linear-gradient(90deg, #925a53, #877458, #7e9c84);
+        flex: 1;
+        border-radius: 4px;
+        position: relative;
+      }
+      .correlation i:after {
+        content: "";
+        position: absolute;
+        left: 72%;
+        width: 2px;
+        height: 10px;
+        top: -3px;
+        background: #efebdf;
+      }
+      .visual-footer {
+        padding: 10px 14px 13px;
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 10px;
+      }
+      .meters {
+        grid-row: span 2;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .meter-inner {
+        display: flex;
+        flex: 1;
+        min-height: 235px;
+        padding: 14px 10px 0;
+        gap: 8px;
+        align-items: stretch;
+        justify-content: center;
+      }
+      .dbscale {
+        font-size: 9px;
+        color: var(--muted);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        text-align: right;
+        padding: 0 0 20px;
+      }
+      .pair {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        flex: 1;
+      }
+      .bar {
+        width: 12px;
+        flex: 1;
+        background: repeating-linear-gradient(to top, #242728 0, #242728 5px, #17191b 5px, #17191b 7px);
+        position: relative;
+        border-radius: 2px;
+        overflow: hidden;
+        min-height: 150px;
+      }
+      .fill {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background:
+          repeating-linear-gradient(to top, transparent 0, transparent 5px, #17191b 5px, #17191b 7px),
+          linear-gradient(to top, #648b77 0, #91a784 70%, #d4b680 100%);
+        height: 68%;
+        transition: height 0.3s;
+      }
+      .pair b {
+        font-size: 10px;
+        font-weight: 400;
+        color: var(--muted);
+      }
+      .measure {
+        border-top: 1px solid var(--line);
+        margin-top: 12px;
+        padding: 12px 10px;
+        text-align: center;
+      }
+      .measure strong {
+        font-size: 19px;
+        color: var(--gold);
+        font-weight: 500;
+        display: block;
+      }
+      .measure span {
+        font-size: 9px;
+        letter-spacing: 0.8px;
+        color: var(--muted);
+      }
+      .controls {
+        grid-column: 1 / 3;
+      }
+      .section {
+        padding: 13px 14px 15px;
+      }
+      .controls-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .control {
+        padding: 9px 3px;
+        text-align: center;
+        min-width: 0;
+      }
+      .control-name {
+        color: #c4c5c3;
+        font-size: 11px;
+        min-height: 17px;
+        white-space: nowrap;
+      }
+      .dial {
+        --angle: 0deg;
+        --progress: 50%;
+        margin: 10px auto 7px;
+        width: 67px;
+        height: 67px;
+        position: relative;
+        border-radius: 50%;
+        background: conic-gradient(
+          from 225deg,
+          var(--gold) 0deg,
+          var(--gold) var(--sweep, 135deg),
+          #343738 var(--sweep, 135deg),
+          #343738 270deg,
+          transparent 270deg
+        );
+        display: grid;
+        place-items: center;
+      }
+      .dial:before {
+        content: "";
+        position: absolute;
+        inset: 5px;
+        background: linear-gradient(145deg, #45484a, #232628 65%);
+        border: 1px solid #555757;
+        border-radius: 50%;
+        box-shadow: 0 4px 8px #0007;
+      }
+      .dial:after {
+        content: "";
+        position: absolute;
+        inset: 10px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #3b3d3e, #262829);
+        border: 1px solid #393b3c;
+      }
+      .needle {
+        position: absolute;
+        inset: 10px;
+        z-index: 1;
+        transform: rotate(var(--angle));
+        pointer-events: none;
+      }
+      .needle:after {
+        content: "";
+        position: absolute;
+        width: 2px;
+        height: 12px;
+        top: 0;
+        left: calc(50% - 1px);
+        background: var(--gold);
+        border-radius: 2px;
+      }
+      .dial:hover {
+        filter: brightness(1.13);
+      }
+      .dial input {
+        appearance: none;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: ew-resize;
+        z-index: 2;
+        margin: 0;
+      }
+      .dial:focus-within {
+        outline: 2px solid var(--gold);
+        outline-offset: 4px;
+      }
+      .value {
+        color: var(--gold);
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .detail {
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 2px;
+        min-height: 14px;
+      }
+      .chain {
+        grid-column: 1/-1;
+        padding: 11px 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .chain button {
+        font-size: 11px;
+        padding: 7px 9px;
+      }
+      .chain .arrow {
+        color: #727674;
+      }
+      .chain .spacer {
+        flex: 1;
+      }
+      .tabs {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+      .tabs button {
+        font-size: 11px;
+        padding: 6px 9px;
+      }
+      .expert-info {
+        color: var(--muted);
+        font-size: 11px;
+        margin: 0 0 8px;
+      }
+      .foot {
+        display: flex;
+        padding: 11px 22px;
+        align-items: center;
+        gap: 14px;
+        justify-content: space-between;
+        border-top: 1px solid var(--line);
+        background: #17191a;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .foot strong {
+        color: #b4b9b5;
+        font-weight: 500;
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--gold);
+      }
+      .bypassed .workspace {
+        opacity: 0.56;
+      }
+      .bypassed .status .dot {
+        background: #999;
+      }
+      .bypassed .workspace button,
+      .bypassed .workspace input {
+        pointer-events: none;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .save-dialog {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 20px;
+        background: #202325;
+        color: var(--text);
+        width: 330px;
+      }
+      .save-dialog::backdrop {
+        background: #0009;
+      }
+      .save-dialog input {
+        background: #151719;
+        border: 1px solid #4c4d4d;
+        border-radius: 5px;
+        color: var(--text);
+        padding: 10px;
+        width: 100%;
+        margin: 12px 0;
+      }
+      .dialog-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      .note {
+        max-width: 1280px;
+        margin: 12px auto 0;
+        color: #818889;
+        font-size: 11px;
+      }
+      .note b {
+        color: #b8bab8;
+      }
+      @media (max-width: 1000px) {
+        .head {
+          flex-wrap: wrap;
+        }
+        .workspace {
+          grid-template-columns: minmax(0, 1.5fr) minmax(180px, 1fr) 100px;
+        }
+        .controls-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      @media (max-width: 720px) {
+        .shell {
+          margin: 8px auto;
+          padding: 0 7px;
+        }
+        .head,
+        .toolbar,
+        .workspace,
+        .foot {
+          padding: 12px;
+        }
+        .workspace {
+          grid-template-columns: 1fr 1fr;
+        }
+        .visual {
+          grid-column: 1/-1;
+        }
+        .scope {
+          grid-column: 1;
+        }
+        .meters {
+          grid-row: auto;
+          grid-column: 2;
+        }
+        .controls {
+          grid-column: 1/-1;
+        }
+        .brand strong {
+          font-size: 19px;
+        }
+        .chain {
+          gap: 6px;
+        }
+        .chain .arrow {
+          display: none;
+        }
+        .foot {
+          flex-wrap: wrap;
+        }
+        .controls-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      .head,
+      .foot,
+      .controls .panel-title {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .dial input {
+        touch-action: none;
+        cursor: ns-resize;
+      }
+      .control {
+        user-select: none;
+      }
+      .control-name {
+        font-size: 12px;
+      }
+      #badge {
+        font-size: 10px;
+        color: var(--gold);
+        letter-spacing: 1.3px;
+      }
+      .toolbar select {
+        max-width: 245px;
+      }
+      #tabs {
+        justify-content: center;
+      }
+      .note {
+        text-align: center;
+      }
+      .chain button {
+        padding: 9px 13px;
+      }
+      @media (max-width: 720px) {
+        .brand {
+          width: 100%;
+          min-width: 0;
+        }
+        .brand strong {
+          font-size: 16px;
+        }
+        .brand canvas {
+          width: 56px;
+          height: auto;
+        }
+        .toolbar .group {
+          flex-wrap: wrap;
+        }
+        .toolbar .spacer,
+        .chain .spacer {
+          display: none;
+        }
+        .toolbar select {
+          min-width: 0;
+        }
+        .controls {
+          grid-row: 2;
+        }
+        .section {
+          padding: 8px;
+        }
+        .controls-grid {
+          gap: 4px;
+        }
+        .control-name {
+          white-space: normal;
+        }
+        .panel-title {
+          flex-wrap: wrap;
+        }
+        .visual canvas {
+          height: 125px;
+        }
+        .meter-inner {
+          min-height: 145px;
+        }
+        .head,
+        .toolbar {
+          gap: 6px;
+        }
+        button {
+          padding: 8px;
+        }
+        .scope canvas {
+          height: 230px;
+        }
+      }
+      @media (max-width: 385px) {
+        .controls-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .correlation i:after {
+        left: var(--pos, -10%);
+      }
+      .correlation i {
+        overflow: hidden;
+        height: 6px;
+      }
+      .measure {
+        margin: 0;
+        padding: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .measure strong {
+        font-size: 15px;
+      }
+      .pair b {
+        white-space: nowrap;
+        font-size: 9px;
+      }
+      .meter-inner {
+        padding: 10px 6px;
+        gap: 3px;
+        min-height: 180px;
+      }
+      #duration {
+        text-align: center;
+        color: var(--muted);
+        padding: 4px;
+      }
+      .visual-footer {
+        position: relative;
+        height: 34px;
+        margin: 0;
+        padding: 0;
+      }
+      .visual-footer span {
+        position: absolute;
+        top: 8px;
+        transform: translateX(-50%);
+      }
+      .visual-footer span:first-child {
+        left: 4px;
+        transform: none;
+      }
+      .visual-footer span:nth-child(2) {
+        left: 23.3%;
+      }
+      .visual-footer span:nth-child(3) {
+        left: 56.63%;
+      }
+      .visual-footer span:nth-child(4) {
+        left: 89.97%;
+      }
+      .visual-footer span:last-child {
+        right: 4px;
+        transform: none;
+      }
+      @media (max-width: 850px) {
+        .visual-footer span:nth-child(4) {
+          display: none;
+        }
+      }
+      @media (max-width: 720px) {
+        .scope canvas {
+          height: 310px;
+        }
+        .measure {
+          padding: 4px;
+        }
+      }
+      #manager {
+        width: min(700px, 94vw);
+        max-height: 80vh;
+      }
+      #bankInfo {
+        color: var(--gold);
+        margin: 12px 0;
+      }
+      .bankLine {
+        padding: 10px 0;
+        border-top: 1px solid #444;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .bankLine div {
+        flex: 1;
+        min-width: 165px;
+        overflow-wrap: anywhere;
+      }
+      .bankLine small {
+        display: block;
+        color: #a5abad;
+      }
+      .bankLine button {
+        padding: 6px 9px;
+      }
+      #manage {
+        color: var(--gold);
+      }
+      .peakLamp {
+        --led: #82898d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: #101315;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 5px;
+        margin: 6px 6px 0;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: var(--led);
+      }
+      .peakLamp::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--led);
+      }
+      .peakLamp[data-state="ok"] {
+        --led: #70dca4;
+      }
+      .peakLamp[data-state="clip"] {
+        --led: #ff6965;
+        background: #34191b;
+        border-color: #87393b;
+      }
+      .peakLamp[data-state="clip"]::before {
+        box-shadow: 0 0 9px #ff423a;
+      }
+      .peakLamp {
+        white-space: nowrap;
+        letter-spacing: 0;
+        font-size: 10px;
+        gap: 4px;
+        padding: 4px 1px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <article class="plugin" id="plugin">
+        <header class="head">
+          <div class="brand">
+            <canvas id="logo" width="144" height="90" aria-label="Deux ondes entrelacées"></canvas>
+            <div><strong>DEEP ΔΙΑΣΤΗΜΑ</strong><small>Sonic Architecture</small></div>
+          </div>
+          <span id="badge">LOCAL · 0.19</span>
+          <div class="group">
+            <button id="smart" class="active" aria-pressed="true">Smart</button
+            ><button id="expert" aria-pressed="false">Expert</button>
+          </div>
+          <button id="lang">FR / EN</button><button id="bypass" aria-pressed="false">⏻ Bypass</button>
+        </header>
+        <div class="toolbar">
+          <span class="label" data-i="preset">Preset</span
+          ><select id="presets" aria-label="Preset">
+            <option>Organic Warm</option>
+            <option>Crystal Clear</option>
+            <option>Deep Immersion</option>
+            <option>Spatial Wide</option>
+            <option>Broadcast Premium</option>
+            <option>Studio Master</option>
+            <option>RDU Signature</option>
+            <option>Neutral</option></select
+          ><button id="save" data-i="save">Enregistrer</button><button id="manage">Mes presets</button
+          ><button id="load">Importer</button
+          ><input id="file" hidden type="file" accept=".json" /><button id="json">JSON ↓</button
+          ><button id="liq">Liquidsoap ↓</button>
+          <div class="spacer"></div>
+          <div class="group">
+            <span class="label" data-i="compare">Comparaison</span
+            ><button id="a" class="active" aria-pressed="true">A</button
+            ><button id="b" aria-pressed="false">B</button><button id="copy" data-i="copy">A → B</button>
+          </div>
+          <button id="reset" data-i="reset">Réinitialiser</button>
+        </div>
+        <div class="toolbar" style="border-top: 1px solid #736347">
+          <span class="label">Station</span
+          ><strong id="link" role="status" style="color: var(--gold); font-size: 12px"
+            >Connexion…</strong
+          >
+          <div class="spacer"></div>
+          <button id="pull" disabled>Lire la station</button>
+          <button id="apply" class="active" disabled>Appliquer sur la station</button>
+          <button id="follow" disabled>Direct désactivé</button
+          ><button id="back" disabled>Retour Lazer 65 %</button>
+        </div>
+        <div class="toolbar">
+          <span class="label">Démarrage</span>
+          <strong id="bootInfo" style="color: var(--gold); font-size: 12px">Connexion…</strong>
+          <div class="spacer"></div>
+          <button id="pin" disabled>Mémoriser au démarrage</button>
+        </div>
+        <div class="workspace">
+          <section class="panel visual">
+            <div class="panel-title">
+              <span data-i="spectrum">Spectre audio</span><small id="metricState">En attente</small>
+            </div>
+            <canvas id="spectrum" aria-label="Spectre audio"></canvas>
+            <div class="visual-footer">
+              <span>20 Hz</span><span>100</span><span>1k</span><span>10k</span><span>20k Hz</span>
+            </div>
+          </section>
+          <section class="panel scope">
+            <div class="panel-title">
+              <span data-i="space">Image stéréo</span><small><span id="corr">ρ —</span></small>
+            </div>
+            <canvas id="scope" aria-label="Vectorscope"></canvas>
+            <div class="correlation"><span>−1</span><i></i><span>+1</span></div>
+          </section>
+          <section class="panel meters">
+            <div class="panel-title"><span data-i="out">Sortie</span></div>
+            <div class="peakLamp" id="clipLamp" role="status" data-state="idle">PCM —</div>
+            <div class="peakLamp" id="tpLamp" role="status" data-state="idle">TP —</div>
+            <div class="meter-inner">
+              <div class="dbscale">
+                <span>0</span><span>−12</span><span>−24</span><span>−36</span><span>−48</span>
+              </div>
+              <div class="pair">
+                <div class="bar"><div class="fill" style="height: 0%"></div></div>
+                <b>L</b>
+              </div>
+              <div class="pair">
+                <div class="bar"><div class="fill" style="height: 0%"></div></div>
+                <b>R</b>
+              </div>
+            </div>
+            <div class="measure"><span>LUFS-M</span><strong id="val_m">—</strong></div>
+            <div class="measure"><span>LUFS-S</span><strong id="val_s">—</strong></div>
+            <div class="measure"><span>LUFS-I</span><strong id="val_i">—</strong></div>
+            <div class="measure"><span>MAX dBTP</span><strong id="val_tp">—</strong></div>
+            <div class="measure"><span>GR dB</span><strong id="val_gr">—</strong></div>
+            <small id="duration">—</small>
+          </section>
+          <section class="panel controls">
+            <div class="panel-title">
+              <span id="sectionTitle">Caractère sonore</span>
+              <div class="tabs hidden" id="tabs"></div>
+              <small id="modeTag">SMART</small>
+            </div>
+            <div class="section">
+              <p class="expert-info hidden" id="expertInfo"></p>
+              <div id="controls" class="controls-grid"></div>
+            </div>
+          </section>
+          <section class="chain panel" id="chain">
+            <span class="label" data-i="chain">Chaîne</span
+            ><button class="active" data-module="input">INPUT</button><span class="arrow">›</span
+            ><button class="active" data-module="tone">TONE</button><span class="arrow">›</span
+            ><button class="active" data-module="space">SPACE</button><span class="arrow">›</span
+            ><button class="active" data-module="dyn">DYNAMICS</button><span class="arrow">›</span
+            ><button class="active" data-module="limit">LIMITER</button
+            ><button data-module="restore">RESTORE</button>
+            <div class="spacer"></div>
+            <span class="label" data-i="chainhelp">Modules indépendants</span>
+          </section>
+        </div>
+        <footer class="foot">
+          <span class="status"
+            ><i class="dot"></i><strong role="status" id="status">Édition locale</strong></span
+          ><span>Linux / LADSPA · <span data-i="concept">Web Control</span> 0.19</span>
+        </footer>
+      </article>
+      <p class="note">
+        <b data-i="noteTitle">Édition locale.</b>
+        <span data-i="note"
+          >Les réglages, A/B et presets sont interactifs. La connexion au moteur est en attente.</span
+        >
+      </p>
+    </main>
+    <dialog id="manager" class="save-dialog">
+      <div class="panel-title">DEEP · Server Edition 0.19<button id="closeManager">Fermer</button></div>
+      <p id="bankInfo" role="status"></p>
+      <div id="myList"></div>
+    </dialog>
+    <dialog class="save-dialog" id="dialog">
+      <form method="dialog">
+        <strong data-i="saveName">Nom du preset</strong
+        ><input id="presetName" required maxlength="50" autocomplete="off" />
+        <div class="dialog-actions">
+          <button formnovalidate value="cancel" data-i="cancel">Annuler</button
+          ><button value="save" class="active" data-i="save">Enregistrer</button>
+        </div>
+      </form>
+    </dialog>
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => [...document.querySelectorAll(s)];
+      const tr = {
+        preset: ["Preset", "Preset"],
+        save: ["Enregistrer", "Save"],
+        compare: ["Comparaison", "Compare"],
+        copy: ["A → B", "A → B"],
+        reset: ["Réinitialiser", "Reset"],
+        spectrum: ["Spectre audio", "Audio spectrum"],
+        illustration: ["Simulation", "Illustration"],
+        space: ["Image stéréo", "Stereo image"],
+        out: ["Sortie", "Output"],
+        chain: ["Chaîne", "Chain"],
+        chainhelp: ["Modules indépendants", "Independent modules"],
+        concept: ["Web Control", "Web Control"],
+        noteTitle: ["Web Control.", "Web Control."],
+        note: [
+          "Mesures après traitement, avant encodage. LUFS-I et crête maximale depuis le début de la mesure. Le direct envoie les réglages au moteur. Seuls les réglages mémorisés sur la station reviennent au démarrage. Le bypass est inclus dans Liquidsoap et exclu du preset JSON. Glisse verticalement ou utilise la molette. Double-clic pour revenir à la valeur neutre.",
+          "Post-DSP meters before encoding. Bypass is included in Liquidsoap and excluded from JSON presets. Drag vertically or scroll. Double-click for neutral.",
+        ],
+        saveName: ["Nom du preset", "Preset name"],
+        cancel: ["Annuler", "Cancel"],
+      };
+      function canvas(id) {
+        const el = $(id),
+          r = el.getBoundingClientRect(),
+          d = Math.min(devicePixelRatio || 1, 2);
+        if (!r.width || !r.height) return null;
+        el.width = r.width * d;
+        el.height = r.height * d;
+        const c = el.getContext("2d");
+        c.scale(d, d);
+        return [c, r.width, r.height];
+      }
+      function drawLogo() {
+        let el = $("#logo"),
+          c = el.getContext("2d");
+        c.clearRect(0, 0, 144, 90);
+        for (let p of [1, -1]) {
+          c.beginPath();
+          c.strokeStyle = p === 1 ? "#d4b680" : "#947c52";
+          c.lineWidth = 3.3;
+          c.lineCap = "round";
+          for (let x = 8; x <= 136; x++) {
+            let t = (x - 8) / 128,
+              y = 45 + Math.sin(t * Math.PI * 4) * 24 * Math.sin(Math.PI * t) * p;
+            if (x === 8) c.moveTo(x, y);
+            else c.lineTo(x, y);
+          }
+          c.stroke();
+        }
+      }
+
+      // prettier-ignore
+      const [ports,labels,factory,template]=[
+  [
+    [
+      "width_pct",
+      0.0,
+      150.0
+    ],
+    [
+      "bass_mono_hz",
+      0.0,
+      160.0
+    ],
+    [
+      "input_gain_db",
+      -12.0,
+      6.0
+    ],
+    [
+      "output_gain_db",
+      -12.0,
+      6.0
+    ],
+    [
+      "phase_guard",
+      0.0,
+      1.0
+    ],
+    [
+      "bypass",
+      0.0,
+      1.0
+    ],
+    [
+      "bass_db",
+      -6.0,
+      6.0
+    ],
+    [
+      "mid_db",
+      -6.0,
+      6.0
+    ],
+    [
+      "treble_db",
+      -6.0,
+      6.0
+    ],
+    [
+      "warmth_pct",
+      0.0,
+      100.0
+    ],
+    [
+      "depth_pct",
+      0.0,
+      100.0
+    ],
+    [
+      "multiband_pct",
+      0.0,
+      100.0
+    ],
+    [
+      "limiter",
+      0.0,
+      1.0
+    ],
+    [
+      "ceiling_dbtp",
+      -6.0,
+      0.0
+    ],
+    [
+      "lookahead_ms",
+      0.0,
+      10.0
+    ],
+    [
+      "air_db",
+      -3.0,
+      3.0
+    ],
+    [
+      "drive_pct",
+      0.0,
+      100.0
+    ],
+    [
+      "threshold_db",
+      -36.0,
+      0.0
+    ],
+    [
+      "ratio",
+      1.0,
+      4.0
+    ],
+    [
+      "attack_ms",
+      5.0,
+      60.0
+    ],
+    [
+      "release_ms",
+      50.0,
+      500.0
+    ],
+    [
+      "low_band_pct",
+      0.0,
+      100.0
+    ],
+    [
+      "high_band_pct",
+      0.0,
+      100.0
+    ],
+    [
+      "clarity_pct",
+      0.0,
+      100.0
+    ],
+    [
+      "auto_gain",
+      0.0,
+      1.0
+    ],
+    [
+      "max_gain_db",
+      0.0,
+      6.0
+    ],
+    [
+      "target_lufs",
+      -20.0,
+      -10.0
+    ],
+    [
+      "punch_pct",
+      0.0,
+      100.0
+    ],
+    [
+      "body_pct",
+      0.0,
+      100.0
+    ],
+    [
+      "restore",
+      0.0,
+      1.0
+    ],
+    [
+      "detection_dbfs",
+      -12.0,
+      0.0
+    ],
+    [
+      "sensitivity_pct",
+      0.0,
+      100.0
+    ],
+    [
+      "declip_pct",
+      0.0,
+      100.0
+    ],
+    [
+      "restore_mix_pct",
+      0.0,
+      100.0
+    ],
+    [
+      "lazer_pct",
+      0.0,
+      100.0
+    ]
+  ],
+  [
+    [
+      "Width",
+      "Bass mono",
+      "Input",
+      "Output",
+      "Phase guard",
+      "Bypass",
+      "Low",
+      "Mid",
+      "High",
+      "Warmth",
+      "Depth",
+      "Dynamics",
+      "Limiter",
+      "Ceiling",
+      "Lookahead",
+      "Air",
+      "Drive",
+      "Threshold",
+      "Ratio",
+      "Attack",
+      "Release",
+      "Low band",
+      "High band",
+      "Clarity",
+      "Auto Gain",
+      "Max Gain",
+      "Target",
+      "Punch",
+      "Body",
+      "Restore",
+      "Detection",
+      "Sensitivity",
+      "De-Clip",
+      "Mix",
+      "Lazer FM"
+    ],
+    [
+      "Largeur",
+      "Bass mono",
+      "Entrée",
+      "Sortie",
+      "Garde de phase",
+      "Bypass",
+      "Graves",
+      "Médiums",
+      "Aigus",
+      "Chaleur",
+      "Profondeur",
+      "Dynamique",
+      "Limiteur",
+      "Plafond",
+      "Anticipation",
+      "Air",
+      "Saturation",
+      "Seuil",
+      "Ratio",
+      "Attaque",
+      "Relâchement",
+      "Bande grave",
+      "Bande aiguë",
+      "Clarté",
+      "Auto Gain",
+      "Gain max.",
+      "Cible",
+      "Punch",
+      "Corps",
+      "Restore",
+      "Détection",
+      "Sensibilité",
+      "De-Clip",
+      "Mix",
+      "Lazer FM"
+    ]
+  ],
+  {
+    "Organic Warm": [
+      117.0,
+      100.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      38.0,
+      28.0,
+      0.0,
+      0.0,
+      -1.5,
+      3.0,
+      0.0,
+      0.0,
+      -18.0,
+      1.5,
+      25.0,
+      200.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      6.0,
+      -14.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.5,
+      40.0,
+      50.0,
+      50.0,
+      0.0
+    ],
+    "Crystal Clear": [
+      112.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      8.0,
+      17.0,
+      0.0,
+      0.0,
+      -1.5,
+      3.0,
+      0.0,
+      0.0,
+      -18.0,
+      1.5,
+      25.0,
+      200.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      6.0,
+      -14.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.5,
+      40.0,
+      50.0,
+      50.0,
+      0.0
+    ],
+    "Deep Immersion": [
+      132.0,
+      100.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      34.0,
+      72.0,
+      0.0,
+      0.0,
+      -1.5,
+      3.0,
+      0.0,
+      0.0,
+      -18.0,
+      1.5,
+      25.0,
+      200.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      6.0,
+      -14.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.5,
+      40.0,
+      50.0,
+      50.0,
+      0.0
+    ],
+    "Spatial Wide": [
+      145.0,
+      120.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      48.0,
+      0.0,
+      0.0,
+      -1.5,
+      3.0,
+      0.0,
+      0.0,
+      -18.0,
+      1.5,
+      25.0,
+      200.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      6.0,
+      -14.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.5,
+      40.0,
+      50.0,
+      50.0,
+      0.0
+    ],
+    "Broadcast Premium": [
+      112.0,
+      100.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      25.0,
+      22.0,
+      0.0,
+      0.0,
+      -1.5,
+      3.0,
+      0.0,
+      0.0,
+      -18.0,
+      1.5,
+      25.0,
+      200.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      6.0,
+      -14.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.5,
+      40.0,
+      50.0,
+      50.0,
+      0.0
+    ],
+    "Studio Master": [
+      105.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      16.0,
+      12.0,
+      0.0,
+      0.0,
+      -1.5,
+      3.0,
+      0.0,
+      0.0,
+      -18.0,
+      1.5,
+      25.0,
+      200.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      6.0,
+      -14.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.5,
+      40.0,
+      50.0,
+      50.0,
+      0.0
+    ],
+    "RDU Signature": [
+      129.9,
+      100.0,
+      2.21,
+      -0.07,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.5,
+      3.0,
+      0.0,
+      0.0,
+      -18.0,
+      1.5,
+      25.0,
+      200.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      6.0,
+      -14.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.5,
+      40.0,
+      50.0,
+      50.0,
+      0.0
+    ],
+    "Neutral": [
+      100.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.5,
+      3.0,
+      0.0,
+      0.0,
+      -18.0,
+      1.5,
+      25.0,
+      200.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      6.0,
+      -14.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.5,
+      40.0,
+      50.0,
+      50.0,
+      0.0
+    ],
+    "RDU Marge": [
+      129.9,
+      100.0,
+      2.21,
+      -1.57,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.5,
+      3.0,
+      0.0,
+      0.0,
+      -18.0,
+      1.5,
+      25.0,
+      200.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      6.0,
+      -14.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.5,
+      40.0,
+      50.0,
+      50.0,
+      0.0
+    ],
+    "RDU Presence": [
+      129.9,
+      100.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      -1.5,
+      3.0,
+      0.0,
+      0.0,
+      -18.0,
+      1.5,
+      25.0,
+      200.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      6.0,
+      -14.0,
+      18.0,
+      12.0,
+      0.0,
+      -1.5,
+      40.0,
+      50.0,
+      50.0,
+      0.0
+    ],
+    "Lazer FM": [
+      100.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      -2.0,
+      3.0,
+      0.0,
+      0.0,
+      -18.0,
+      1.5,
+      25.0,
+      200.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      6.0,
+      -14.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.5,
+      40.0,
+      50.0,
+      50.0,
+      65.0
+    ]
+  },
+  "# DEEP DIASTEMA · RDU Signature Deep Punch\n%ifdef ladspa.deepdiastemaserver\nradio = ladspa.deepdiastemaserver(\n  air_db=0.7,\n  attack_ms=32.0,\n  auto_gain=false,\n  bass_db=0.4,\n  bass_mono_hz=105,\n  body_pct=62.0,\n  ceiling_dbtp=-2.7,\n  clarity_pct=48.0,\n  declip_pct=50.0,\n  depth_pct=60.0,\n  detection_dbfs=-1.5,\n  drive_pct=0.0,\n  high_band_pct=0.0,\n  input_gain_db=2.0,\n  lazer_pct=0.0,\n  limiter=true,\n  lookahead_ms=3.0,\n  low_band_pct=0.0,\n  max_gain_db=6.0,\n  mid_db=0.3,\n  multiband_pct=38.0,\n  output_gain_db=-6.1,\n  phase_guard=true,\n  punch_pct=32.0,\n  ratio=1.5,\n  release_ms=160.0,\n  restore=false,\n  restore_mix_pct=50.0,\n  sensitivity_pct=40.0,\n  target_lufs=-14.0,\n  threshold_db=-18.0,\n  treble_db=0.7,\n  warmth_pct=45.0,\n  width_pct=116.0,\n  bypass=false,\n  radio)\n\n# RDU · Gains réservés aux encodeurs MP3 partagés de la station\ndef rdu_mp3_gain(fmt) =\n  desc = string(fmt)\n  if string.contains(substring='codec=\"libmp3lame\"', desc) then\n    if string.contains(substring='b=\"256k\"', desc) then 0.944060876286\n    elsif string.contains(substring='b=\"128k\"', desc) then 0.831763771103\n    else 1.0 end\n  else 1.0 end\nend\n\ndef replaces ffmpeg.encode.audio(~id=null, fmt, src) =\n  gain = rdu_mp3_gain(fmt)\n  adjusted = if gain == 1.0 then src else amplify(override=null, gain, src) end\n  ffmpeg.encode.audio(id=id, fmt, adjusted)\nend\n%endif\n"
+];
+      ("use strict");
+      const pages = [
+        [9, 23, 0, 10, 11, 3],
+        [0, 1, 4, 10, 2, 3],
+        [6, 7, 8, 15, 16, 9],
+        [17, 18, 19, 20, 21, 22],
+        [13, 14, 3, 34],
+        [24, 25, 26, 27, 28, 3],
+        [29, 30, 31, 32, 33, 3],
+      ];
+      const titles = [
+        ["Spatial", "Tonalité", "Dynamique", "Limiteur", "Présence", "Restore"],
+        ["Spatial", "Tone", "Dynamics", "Limiter", "Presence", "Restore"],
+      ];
+      const blocks = {
+        input: [2],
+        tone: [6, 7, 8, 9, 15, 16, 23],
+        space: [0, 1, 4, 10],
+        dyn: [11, 21, 22, 24, 27, 28, 34],
+      };
+      const toggles = { limit: 12, restore: 29 };
+      const storageKey = "rdu.web.presets.7";
+      let lang = 0,
+        expert = false,
+        page = 1,
+        active = 0,
+        bypass = false,
+        modules = {};
+      const T = (a, b) => (lang ? b : a);
+      const bank = (name, values) => ({ name, v: [...values], muted: {} });
+      const banks = [bank("Lazer FM", factory["Lazer FM"]), bank("Neutral", factory.Neutral)];
+      const current = () => banks[active];
+      const state = () => ({ warm: current().v[9], clarity: current().v[23], width: current().v[0] });
+      const presets = new Map(Object.entries(factory));
+      const clean = (x) => Math.round(x * 1e6) / 1e6;
+      function validate(v) {
+        if (
+          !Array.isArray(v) ||
+          v.length !== 35 ||
+          !ports.every(([, lo, hi], i) => {
+            const x = v[i];
+            return (
+              Number.isFinite(x) &&
+              x >= lo &&
+              x <= hi &&
+              (hi !== 1 || Number.isInteger(x)) &&
+              (i !== 1 || x === 0 || (x >= 80 && Number.isInteger(x))) &&
+              (i !== 14 || Number.isInteger(x * 2))
+            );
+          })
+        )
+          throw Error("params");
+        return v.map(clean);
+      }
+      function serialize(b) {
+        const params = {};
+        ports.forEach(([key], i) => {
+          if (i !== 5) params[key] = i === 4 ? !!b.v[i] : b.v[i];
+        });
+        return {
+          schema_version: 7,
+          dsp_version: "0.11.0",
+          preset_name: b.name,
+          metadata: {},
+          modules: { space: true },
+          params,
+        };
+      }
+      function parse(obj) {
+        const n = obj.schema_version;
+        if (
+          !Number.isInteger(n) ||
+          n < 1 ||
+          n > 7 ||
+          typeof obj.preset_name !== "string" ||
+          !obj.preset_name.trim()
+        )
+          throw Error("schema");
+        const values = factory.Neutral.map((d, i) => {
+          if (i === 5 || i >= [0, 6, 11, 14, 24, 29, 34, 35][n]) return d;
+          const x = obj.params[ports[i][0]];
+          return ports[i][2] === 1 && typeof x === "boolean" ? Number(x) : x;
+        });
+        return bank(obj.preset_name.trim().slice(0, 50), validate(values));
+      }
+      function liquidsoap(values) {
+        const v = validate(values);
+        const result = template.replace(/^  (\w+)=([^,]+),/gm, (_, k, prev) => {
+          const x = v[ports.findIndex((p) => p[0] === k)];
+          const value = /true|false/.test(prev)
+            ? String(!!x)
+            : k === "bass_mono_hz"
+              ? x
+              : Number.isInteger(x)
+                ? x.toFixed(1)
+                : String(x);
+          return "  " + k + "=" + value + ",";
+        });
+        // Keep the exact installer block for the default profile. A custom export
+        // must not masquerade as an automatically managed station configuration.
+        return result === template ? result : result.replace(/^# .*/, "# DEEP DIASTEMA · Custom");
+      }
+      function download(name, text) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+        a.download = "DEEP_" + current().name.replace(/[^\w-]/g, "_") + name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      }
+      function display(i, x) {
+        if (ports[i][2] === 1) return x ? "ON" : "OFF";
+        if (i === 1 && !x) return "OFF";
+        const unit = {
+          hz: "Hz",
+          db: "dB",
+          pct: "%",
+          ms: "ms",
+          dbtp: "dBTP",
+          dbfs: "dBFS",
+          lufs: "LUFS",
+        }[ports[i][0].split("_").pop()];
+        return i === 18 ? x + " : 1" : x + " " + unit;
+      }
+      function control(i) {
+        const box = document.createElement("div");
+        box.className = "control";
+        box.innerHTML =
+          '<div class="control-name"></div><div class="dial"><div class="needle"></div><input type="range"></div><div class="value"></div>';
+        const [key, min, max] = ports[i],
+          input = box.querySelector("input"),
+          dial = box.querySelector(".dial");
+        const name = labels[1 - lang][i],
+          toggle = max === 1;
+        box.firstChild.textContent = name;
+        input.setAttribute("aria-label", name);
+        input.min = min;
+        input.max = i === 1 ? 81 : max;
+        input.step = "any";
+        const pos = (x) => (i === 1 && x ? x - 79 : x);
+        const step =
+          i === 14 ? 0.5 : toggle || i === 1 || key.endsWith("_pct") || i === 19 || i === 20 ? 1 : 0.1;
+        function paint() {
+          const x = current().v[i],
+            value = display(i, x);
+          input.value = pos(x);
+          input.setAttribute("aria-valuetext", value);
+          const p = (input.value - min) / (input.max - min);
+          dial.style.setProperty("--angle", -135 + p * 270 + "deg");
+          dial.style.setProperty("--sweep", p * 270 + "deg");
+          box.lastChild.textContent = value;
+        }
+        function change(raw) {
+          let x = clean(Math.max(min, Math.min(+input.max, raw)));
+          if (i === 1) x = Math.round(x) ? 79 + Math.round(x) : 0;
+          if (i === 14) x = Math.round(x * 2) / 2;
+          if (toggle) x = Math.round(x);
+          const b = current();
+          for (const [k, ids] of Object.entries(blocks))
+            if (ids.includes(i) && b.muted[k]) {
+              Object.assign(b.v, b.muted[k]);
+              delete b.muted[k];
+            }
+          b.v[i] = x;
+          paint();
+          update();
+          if (box.parentNode) box.parentNode.querySelectorAll(".control").forEach((e) => e.repaint());
+        }
+        box.repaint = paint;
+        let drag = null;
+        input.onpointerdown = (e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          input.focus({ preventScroll: true });
+          input.setPointerCapture(e.pointerId);
+          drag = { y: e.clientY, x: e.clientX, v: +input.value };
+        };
+        input.onpointermove = (e) => {
+          if (!drag || toggle) return;
+          const delta =
+            ((drag.y - e.clientY + e.clientX - drag.x) * (input.max - min)) / (e.shiftKey ? 1600 : 160);
+          if (delta) change(drag.v + Math.round(delta / step) * step);
+        };
+        input.onpointerup = () => {
+          if (drag && toggle) change(1 - current().v[i]);
+          drag = null;
+        };
+        input.onlostpointercapture = () => (drag = null);
+        input.ondblclick = () => change(pos(factory.Neutral[i]));
+        input.oninput = () => change(+input.value);
+        input.addEventListener(
+          "wheel",
+          (e) => {
+            if (!e.deltaY || e.ctrlKey) return;
+            e.preventDefault();
+            change(+input.value - Math.sign(e.deltaY) * step);
+          },
+          { passive: false },
+        );
+        input.onkeydown = (e) => {
+          const dir = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+          if (dir || e.key === "Home" || e.key === "End" || (e.key === " " && toggle)) {
+            e.preventDefault();
+            change(
+              dir
+                ? +input.value + dir * step
+                : e.key === "Home"
+                  ? min
+                  : e.key === "End"
+                    ? +input.max
+                    : 1 - current().v[i],
+            );
+          }
+        };
+        paint();
+        return box;
+      }
+      function pressed(el, on) {
+        el.classList.toggle("active", on);
+        el.setAttribute("aria-pressed", String(on));
+      }
+      function update() {
+        const b = current();
+        b.v[5] = Number(bypass);
+        const match = [...presets]
+          .sort(([a], [c]) => Number(c === b.name) - Number(a === b.name))
+          .find(([, v]) => v.every((x, i) => i === 5 || x === b.v[i]));
+        $("#presets").value = match ? match[0] : "";
+        $("#presets").firstChild.textContent = b.name + " *";
+        $("#presets").firstChild.hidden = true;
+        pressed($("#bypass"), bypass);
+        $("#status").textContent =
+          T(
+            "Édition locale · aucune commande envoyée au serveur",
+            "Local editing · no commands sent to the server",
+          ) + (bypass ? " · BYPASS" : "");
+        for (const e of $$("[data-module]")) {
+          const k = e.dataset.module;
+          modules[k] = k in toggles ? !!b.v[toggles[k]] : !b.muted[k];
+          pressed(e, modules[k]);
+        }
+        draw();
+        editedLive();
+      }
+      function render() {
+        document.documentElement.lang = lang ? "en" : "fr";
+        $$("[data-i]").forEach((e) => (e.textContent = tr[e.dataset.i][lang]));
+        $("#load").textContent = T("Importer", "Import");
+        $("#lang").textContent = T("FR / EN", "EN / FR");
+        $("#presets").replaceChildren(
+          new Option("", ""),
+          ...[...presets.keys()].map((n) => new Option(n, n)),
+        );
+        $("#tabs").classList.toggle("hidden", !expert);
+        $("#tabs").replaceChildren(
+          ...titles[lang].map((s, i) => {
+            const btn = document.createElement("button");
+            btn.textContent = s;
+            pressed(btn, page === i + 1);
+            btn.onclick = () => {
+              page = i + 1;
+              render();
+            };
+            return btn;
+          }),
+        );
+        $("#sectionTitle").textContent = expert
+          ? T("Mode expert", "Expert mode")
+          : T("Caractère sonore", "Sound character");
+        $("#modeTag").textContent = expert ? "EXPERT" : "SMART";
+        pressed($("#smart"), !expert);
+        pressed($("#expert"), expert);
+        pressed($("#a"), active === 0);
+        pressed($("#b"), active === 1);
+        $("#copy").textContent = active ? "B → A" : "A → B";
+        $("#controls").replaceChildren(...pages[expert ? page : 0].map(control));
+        update();
+      }
+      $("#expert").onclick = () => {
+        expert = true;
+        render();
+      };
+      $("#smart").onclick = () => {
+        expert = false;
+        render();
+      };
+      $("#lang").onclick = () => {
+        lang = 1 - lang;
+        render();
+      };
+      $("#bypass").onclick = () => {
+        bypass = !bypass;
+        update();
+      };
+      $("#a").onclick = () => {
+        active = 0;
+        render();
+      };
+      $("#b").onclick = () => {
+        active = 1;
+        render();
+      };
+      $("#copy").onclick = () => {
+        banks[1 - active] = structuredClone(current());
+        $("#status").textContent = T("Copie locale effectuée", "Local copy saved");
+      };
+      $("#presets").onchange = (e) => {
+        const n = e.target.value;
+        if (n) banks[active] = bank(n, presets.get(n));
+        render();
+      };
+      $("#reset").onclick = () => {
+        banks[active] = bank("Neutral", factory.Neutral);
+        bypass = false;
+        render();
+      };
+      for (const e of $$("[data-module]"))
+        e.onclick = () => {
+          const b = current(),
+            k = e.dataset.module;
+          if (k in toggles) b.v[toggles[k]] = 1 - b.v[toggles[k]];
+          else if (b.muted[k]) {
+            Object.assign(b.v, b.muted[k]);
+            delete b.muted[k];
+          } else {
+            b.muted[k] = {};
+            for (const i of blocks[k]) {
+              b.muted[k][i] = b.v[i];
+              b.v[i] = factory.Neutral[i];
+            }
+          }
+          render();
+        };
+      $("#file").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        e.target.value = "";
+        try {
+          if (file.size > 100000) throw Error();
+          const b = parse(JSON.parse(await file.text()));
+          disarm();
+          bypass = false;
+          banks[active] = b;
+          render();
+        } catch {
+          alert(T("Preset invalide. Réglages conservés.", "Invalid preset. Settings preserved."));
+        }
+      };
+      $("#load").onclick = () => $("#file").click();
+      $("#json").onclick = () => download(".json", JSON.stringify(serialize(current()), null, 2));
+      $("#liq").onclick = () => download(".liq", liquidsoap(current().v));
+      window.addEventListener("resize", draw);
+
+      let clipUntil = 0;
+      function updateClip(d, now) {
+        const valid = Number.isFinite(d?.left) && Number.isFinite(d?.right);
+        if (!valid) clipUntil = 0;
+        else if (Math.max(d.left, d.right) >= 0) clipUntil = now + 3000;
+        // Older engines only report decaying samples and a lifetime TP maximum.
+        const pcm = !valid ? null : typeof d.sampleOver === "boolean" ? d.sampleOver : now < clipUntil;
+        const tp = valid && typeof d.trueOver === "boolean" ? d.trueOver : null;
+        for (const [id, key, over, tip] of [
+          ["#clipLamp", "PCM", pcm, T("Échantillons G/D ≥ 0 dBFS", "L/R samples ≥ 0 dBFS")],
+          [
+            "#tpLamp",
+            "TP",
+            tp,
+            T("Crête réelle estimée à 4× ≥ 0 dBTP", "Estimated 4× true peak ≥ 0 dBTP"),
+          ],
+        ]) {
+          const lamp = $(id);
+          const state = over === null ? "idle" : over ? "clip" : "ok";
+          lamp.title =
+            tip +
+            " · " +
+            (over === null
+              ? T("mesure indisponible", "unavailable")
+              : T("3 s avant encodage", "3 s before encoding"));
+          if (lamp.dataset.state !== state) {
+            lamp.dataset.state = state;
+            lamp.textContent = key + " " + (over === null ? "—" : over ? "CLIP" : "OK");
+          }
+        }
+      }
+      let meterFrame = null,
+        previous = 0,
+        lastSeen = 0;
+      const fmt = (x, n = 1) => (Number.isFinite(x) && x > -120 ? x.toFixed(n) : "—");
+      const fraction = (x) => Math.min(1, Math.max(0, x));
+      function draw() {
+        const d = meterFrame;
+        updateClip(d, lastSeen);
+        const plot = canvas("#spectrum");
+        if (plot) {
+          const [c, w, h] = plot;
+          c.fillStyle = "#111416";
+          c.fillRect(0, 0, w, h);
+          c.font = "10px system-ui, sans-serif";
+          c.fillStyle = "#858b8e";
+          c.strokeStyle = "#282d30";
+          for (let db = 0; db <= 72; db += 12) {
+            const y = (h * db) / 84;
+            c.beginPath();
+            c.moveTo(0, y);
+            c.lineTo(w, y);
+            c.stroke();
+            c.fillText(db ? "−" + db : "0 dB", 5, y + 11);
+          }
+          for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) {
+            const x = (w * Math.log10(f / 20)) / 3;
+            c.beginPath();
+            c.moveTo(x, 0);
+            c.lineTo(x, h);
+            c.stroke();
+          }
+          if (d) {
+            c.beginPath();
+            d.fft.forEach((v, i) => {
+              const x = ((i + 0.5) * w) / 96,
+                y = h * fraction(-v / 84);
+              if (i) c.lineTo(x, y);
+              else c.moveTo(x, y);
+            });
+            c.strokeStyle = "#e2c48e";
+            c.lineWidth = 1.6;
+            c.stroke();
+            c.lineTo(w, h);
+            c.lineTo(0, h);
+            c.closePath();
+            const grad = c.createLinearGradient(0, 0, 0, h);
+            grad.addColorStop(0, "#d4b68099");
+            grad.addColorStop(1, "#d4b68005");
+            c.fillStyle = grad;
+            c.fill();
+          }
+        }
+        const scope = canvas("#scope");
+        if (scope) {
+          const [c, w, h] = scope,
+            x = w / 2,
+            y = h / 2,
+            r = Math.min(w, h) * 0.42;
+          c.fillStyle = "#111416";
+          c.fillRect(0, 0, w, h);
+          c.strokeStyle = "#303638";
+          for (const f of [0.33, 0.66, 1]) {
+            c.beginPath();
+            c.arc(x, y, r * f, 0, 2 * Math.PI);
+            c.stroke();
+          }
+          for (let j = 0; j < 4; j++) {
+            const a = (j * Math.PI) / 4,
+              dx = r * Math.cos(a),
+              dy = r * Math.sin(a);
+            c.beginPath();
+            c.moveTo(x - dx, y - dy);
+            c.lineTo(x + dx, y + dy);
+            c.stroke();
+          }
+          c.fillStyle = "#959a9c";
+          c.font = "10px sans-serif";
+          c.fillText("M", x - 4, y - r - 4);
+          c.fillText("S", x + r + 4, y + 3);
+          if (d && d.corr !== null) {
+            const step = r / 20;
+            for (let j = 0; j < 1681; j++) {
+              const v = parseInt(d.scope[j], 16);
+              if (!v) continue;
+              c.fillStyle = "rgba(232,201,146," + (0.18 + (0.82 * v) / 15) + ")";
+              c.fillRect(
+                x + ((j % 41) - 20.5) * step,
+                y + (Math.floor(j / 41) - 20.5) * step,
+                step + 0.2,
+                step + 0.2,
+              );
+            }
+          }
+        }
+        $("#metricState").textContent = d
+          ? d.rate / 1000 + " kHz · " + (d.corr === null ? "Silence" : "FFT 4096")
+          : T("En attente", "Waiting");
+        $("#corr").textContent = "ρ " + fmt(d?.corr, 2);
+        $(".correlation i").style.setProperty(
+          "--pos",
+          d?.corr == null ? "-10%" : 50 + 50 * d.corr + "%",
+        );
+        const values = [d?.left, d?.right];
+        $$(".fill").forEach(
+          (el, i) => (el.style.height = 100 * fraction(1 + (values[i] ?? -120) / 48) + "%"),
+        );
+        $$(".pair b").forEach((el, i) => (el.textContent = (i ? "R " : "L ") + fmt(values[i], 0)));
+        for (const k of ["m", "s", "i", "tp", "gr"]) $("#val_" + k).textContent = fmt(d?.[k]);
+        $("#val_tp").style.color = Number.isFinite(d?.tp) && d.tp >= 0 ? "#f78676" : "";
+        $("#duration").textContent = d
+          ? Math.floor(d.seconds / 60) + "m " + (d.seconds % 60) + "s"
+          : "—";
+      }
+      async function refreshMeters() {
+        try {
+          if (document.hidden) return;
+          const response = await fetch(location.pathname, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: '{"meters":true}',
+            signal: AbortSignal.timeout(1600),
+          });
+          if (!response.ok) throw Error();
+          const d = await response.json();
+          if (d.frame && d.frame !== previous && d.fft?.length === 96 && d.scope?.length === 1681) {
+            previous = d.frame;
+            lastSeen = performance.now();
+            meterFrame = d;
+            draw();
+          }
+        } catch {
+        } finally {
+          if (meterFrame && performance.now() - lastSeen > 1700) {
+            meterFrame = null;
+            draw();
+          }
+          setTimeout(refreshMeters, document.hidden ? 1000 : 100);
+        }
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          meterFrame = null;
+          draw();
+        }
+      });
+      refreshMeters();
+
+      // Only send complete snapshots. Do not retry a write with unknown outcome.
+      let firstSync = true;
+      let actual = null,
+        writing = false,
+        live = false,
+        queued = null,
+        timer,
+        reading = false,
+        readId = 0;
+      const same = (a, b) => a.every((x, i) => Math.abs(x - b[i]) < 0.00001);
+      function liveStatus(message) {
+        startupStatus();
+        const connected = !!actual;
+        $("#badge").textContent = connected ? "RDU · 0.19" : "LOCAL · 0.19";
+        $("#badge").style.color = connected ? "#93cea2" : "";
+        $("#link").textContent =
+          message ||
+          (connected
+            ? same(current().v, actual.values)
+              ? "Réglages confirmés par le moteur"
+              : "Modifications locales en attente"
+            : "Moteur indisponible · édition locale");
+        $("#link").textContent += connected
+          ? "  ·  Lazer " + clean(actual.values[34]) + " %" + (actual.values[5] ? " · BYPASS" : "")
+          : "";
+        for (const id of ["apply", "back", "follow", "pull"])
+          $("#" + id).disabled = !connected || writing;
+        pressed($("#follow"), live);
+        $("#follow").textContent = live ? "Direct actif" : "Direct désactivé";
+        $("#status").textContent =
+          "Station · " + (live ? "pilotage direct" : "édition locale") + (bypass ? " · BYPASS" : "");
+      }
+      function disarm() {
+        live = false;
+        queued = null;
+        clearTimeout(timer);
+      }
+      async function exchange(body) {
+        const res = await fetch(location.pathname, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(6500),
+        });
+        if (!res.ok) throw Error(String(res.status));
+        const reply = await res.json();
+        if (!/^\d+ \d+$/.test(reply.version)) throw Error();
+        return { version: reply.version, values: validate(reply.values), startup: reply.startup };
+      }
+      async function poll() {
+        if (reading || writing || queued) return;
+        reading = true;
+        const id = ++readId;
+        try {
+          const result = await exchange({});
+          if (id !== readId) return;
+          if (actual && result.version !== actual.version) disarm();
+          actual = result;
+          if (
+            firstSync &&
+            current().name === "Lazer FM" &&
+            same(current().v, factory["Lazer FM"]) &&
+            active === 0
+          )
+            adopt("Station", result.values);
+          firstSync = false;
+          liveStatus();
+        } catch {
+          if (id === readId) {
+            disarm();
+            actual = null;
+            liveStatus();
+          }
+        } finally {
+          reading = false;
+        }
+      }
+      function adopt(name, v) {
+        disarm();
+        bypass = !!v[5];
+        banks[active] = bank(name, v);
+        render();
+        liveStatus();
+      }
+      async function applyLive(v) {
+        if (!actual || writing) return;
+        ++readId;
+        writing = true;
+        queued = null;
+        liveStatus("Envoi en cours…");
+        try {
+          const reply = await exchange({ version: actual.version, values: validate(v) });
+          if (!same(reply.values, v)) throw Error();
+          actual = reply;
+        } catch {
+          disarm();
+          actual = null;
+        } finally {
+          writing = false;
+          liveStatus(actual ? null : "Envoi non confirmé · contrôle du moteur en cours");
+          if (queued && live) timer = setTimeout(flushLive, 100);
+        }
+      }
+      function flushLive() {
+        if (live && queued && !writing) applyLive(queued);
+      }
+      function editedLive() {
+        if (live) {
+          queued = [...current().v];
+          clearTimeout(timer);
+          timer = setTimeout(flushLive, 140);
+        }
+        liveStatus(writing ? "Envoi en cours…" : null);
+      }
+      $("#apply").onclick = () => applyLive([...current().v]);
+      $("#pull").onclick = () => adopt("Station", actual.values);
+      $("#back").onclick = () => {
+        adopt("Lazer FM", factory["Lazer FM"]);
+        applyLive([...current().v]);
+      };
+      $("#follow").onclick = () => {
+        if (live) {
+          disarm();
+          liveStatus();
+          return;
+        }
+        if (!same(current().v, actual.values)) {
+          liveStatus("Applique les réglages ou lis le serveur avant le direct.");
+          return;
+        }
+        live = true;
+        liveStatus();
+      };
+      // Presets, A/B, reset and import always return to local review.
+      for (const id of ["load", "presets", "a", "b", "reset"]) {
+        $("#" + id).addEventListener(
+          "click",
+          () => {
+            disarm();
+            liveStatus();
+          },
+          true,
+        );
+      }
+      $("#presets").addEventListener("change", disarm, true);
+      $("#file").addEventListener("change", disarm, true);
+      window.addEventListener("pagehide", disarm);
+      function startupStatus() {
+        const ok = actual && same(current().v, actual.values);
+        const ready = ok && !writing && !queued && !actual.values[5];
+        $("#pin").disabled = !ready || actual.startup === "saved";
+        $("#bootInfo").textContent = !actual
+          ? "En attente du moteur"
+          : actual.values[5]
+            ? "Bypass actif · sauvegarde suspendue"
+            : !ok
+              ? "Applique les réglages sur la station ou clique sur Lire la station"
+              : actual.startup === "saved"
+                ? "Réglages actifs mémorisés sur la station"
+                : actual.startup === "different"
+                  ? "Réglages actifs temporaires"
+                  : "Réglages de secours au démarrage";
+      }
+      $("#pin").onclick = async () => {
+        if (!actual || writing || queued || actual.values[5] || !same(current().v, actual.values))
+          return;
+        disarm();
+        writing = true;
+        ++readId;
+        liveStatus("Sauvegarde sur la station…");
+        try {
+          const result = await exchange({ pin: actual.version });
+          if (result.startup !== "saved" || !same(result.values, actual.values)) throw Error();
+          actual = result;
+        } catch {
+          actual = null;
+          alert("Sauvegarde non confirmée. Relis les valeurs de la station avant de réessayer.");
+        } finally {
+          writing = false;
+          liveStatus();
+        }
+      };
+
+      liveStatus();
+      poll();
+      setInterval(poll, 3000);
+
+      let revision = "",
+        entries = [],
+        saving = false;
+      const bankMsg = (s) => ($("#bankInfo").textContent = s);
+      function refreshBank() {
+        for (const n of [...presets.keys()]) if (!Object.hasOwn(factory, n)) presets.delete(n);
+        for (const row of entries) if (!row.archived) presets.set(row.name, validate(row.values));
+        const list = $("#myList");
+        list.replaceChildren();
+        for (const row of entries) {
+          const line = document.createElement("div");
+          line.className = "bankLine";
+          const info = document.createElement("div"),
+            title = document.createElement("strong"),
+            text = document.createElement("small");
+          title.textContent = row.name;
+          text.textContent =
+            "Lazer " +
+            row.values[34] +
+            " % · " +
+            T("Largeur", "Width") +
+            " " +
+            row.values[0] +
+            " % · " +
+            T("Sortie", "Output") +
+            " " +
+            row.values[3] +
+            " dB";
+          info.append(title, text);
+          line.append(info);
+          function button(label, fn) {
+            const el = document.createElement("button");
+            el.textContent = label;
+            el.onclick = fn;
+            line.append(el);
+          }
+          if (!row.archived)
+            button(T("Charger", "Load"), () => {
+              firstSync = false;
+              disarm();
+              bypass = false;
+              banks[active] = bank(row.name, row.values);
+              $("#manager").close();
+              render();
+            });
+          button(T("Renommer", "Rename"), () => {
+            const n = prompt(T("Nouveau nom", "New name"), row.name);
+            if (n && n.trim() !== row.name) bankAction("rename", { name: row.name, newName: n.trim() });
+          });
+          button(row.archived ? T("Restaurer", "Restore") : T("Archiver", "Archive"), () =>
+            bankAction(row.archived ? "restore" : "archive", { name: row.name }),
+          );
+          list.append(line);
+        }
+        if (!entries.length)
+          list.textContent = T(
+            "Utilise Enregistrer pour conserver ton premier preset.",
+            "Use Save to keep your first preset.",
+          );
+        $("#manage").textContent =
+          T("Mes presets", "My presets") + " (" + entries.filter((e) => !e.archived).length + ")";
+      }
+      async function bankAction(action, data = {}) {
+        if (saving) return false;
+        saving = true;
+        try {
+          const res = await fetch(location.pathname, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ bank: action, revision, ...data }),
+            signal: AbortSignal.timeout(6000),
+          });
+          if (res.status === 409) {
+            alert(
+              T(
+                "La banque a changé. Rouvre Mes presets avant de réessayer.",
+                "Bank changed. Reopen My presets before retrying.",
+              ),
+            );
+            return false;
+          }
+          if (!res.ok) throw Error();
+          const result = await res.json();
+          revision = result.revision;
+          entries = result.items;
+          if (action === "rename")
+            for (const b of banks) if (b.name === data.name) b.name = data.newName;
+          if (action === "save") current().name = data.name;
+          refreshBank();
+          render();
+          bankMsg(T("Sauvegarde sur le serveur", "Server storage"));
+          return true;
+        } catch {
+          bankMsg(T("Vérifier le nom et la banque du serveur", "Check the name and storage volume"));
+          if (action !== "list")
+            alert(
+              T(
+                "Écriture non confirmée. Vérifie le nom, les archives et le stockage du serveur.",
+                "Save not confirmed. Check name, archive and disk.",
+              ),
+            );
+          return false;
+        } finally {
+          saving = false;
+        }
+      }
+      $("#manage").onclick = () => {
+        disarm();
+        liveStatus();
+        $("#manager").showModal();
+        bankAction("list");
+      };
+      $("#closeManager").onclick = () => $("#manager").close();
+      $("#save").onclick = () => {
+        disarm();
+        liveStatus();
+        $("#presetName").value = "";
+        $("#dialog").showModal();
+        $("#presetName").focus();
+      };
+      $("#dialog form").onsubmit = async (e) => {
+        if (e.submitter?.value === "cancel") return;
+        e.preventDefault();
+        const name = $("#presetName").value.trim().normalize("NFC");
+        if (!name || presets.has(name) || entries.some((r) => r.name === name)) {
+          alert(T("Choisis un nouveau nom.", "Choose a new name."));
+          return;
+        }
+        const values = [...current().v];
+        values[5] = 0;
+        if (await bankAction("save", { name, values })) $("#dialog").close();
+      };
+      $("#presets").addEventListener(
+        "change",
+        () => {
+          firstSync = false;
+          bypass = false;
+        },
+        true,
+      );
+      $("#file").addEventListener(
+        "change",
+        () => {
+          firstSync = false;
+        },
+        true,
+      );
+      bankAction("list");
+
+      render();
+      drawLogo();
+    </script>
+  </body>
+</html>
