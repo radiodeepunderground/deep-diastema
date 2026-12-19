@@ -2,11 +2,13 @@
 
 **DEEP DIASTEMA V1** is Radio Deep Underground’s first broadcast processing plug-in. It’s designed for independent stations that use AzuraCast to stream **deep house and other electronic music**.
 
-> **In development.** No public download yet. We’ve tested installation, removal, purge and reinstallation on an isolated AzuraCast station using silence.
+**Linux Server Edition 0.19** · DSP 0.11.0 · [GPL-3.0-only](LICENSE)
+
+[Install from the Linux terminal](#install-from-the-linux-terminal) · [Open the dashboard](#open-deep-in-your-browser) · [Check compatibility](#compatibility--testing)
 
 ![DEEP web controls in Smart mode with the RDU Signature Deep Punch preset, spectrum, stereo scope and output meters](assets/deep-diastema-web.png)
 
-*DEEP Web Control in Smart mode. This offline demo uses the RDU Signature Deep Punch preset, simulated station responses and locally processed test noise. Some controls are still in French.*
+*DEEP Web Control 0.19 for Linux in Smart mode. This offline demo uses the RDU Signature Deep Punch preset, simulated station responses and locally processed test noise. Some controls are still in French.*
 
 ## From one record to the next
 
@@ -24,15 +26,7 @@ DEEP runs on the Linux server as a separate LADSPA plug-in with its own web cont
 
 The current kit targets one AzuraCast station running Docker Compose and Liquidsoap 2.4.x, with shared MP3 encoders at 256 and 128 kbps and no other broadcast processor active.
 
-## Open DEEP in your browser
-
-Once installed, DEEP runs on your Linux server. You can control the plug-in from a browser on the same private network at **`https://<server-ip>:8443/`**.
-
-The installer prints the exact address for your server. To display it again, run `bash deep.sh check` on that server. See the [sign-in instructions](docs/Linux.md#open-the-web-dashboard).
-
-## Installation
-
-For a fresh installation from this private repository, use [GitHub over SSH](#private-installation-over-ssh) directly on the Linux server. You can also [download the two files manually](#manual-download). Choose one method. Both use the same standalone installer, which bundles the source and license. See the [Linux command reference](#linux-commands) for maintenance and removal.
+## Install from the Linux terminal
 
 > **Before you start**, back up the station, its Compose files and your current processor settings. Test off air first. DEEP replaces any processor selected in AutoDJ and enables encoder sharing. Expect a brief AutoDJ interruption during installation and whenever DEEP is enabled or disabled.
 
@@ -43,58 +37,11 @@ For a fresh installation from this private repository, use [GitHub over SSH](#pr
 - One running AzuraCast station with persistent configuration, Liquidsoap 2.4.x and two MP3 outputs using `libmp3lame` at 128 and 256 kbps. DEEP uses shared encoders for both.
 - No pending station changes, an empty Liquidsoap custom field before the encoders, and TCP port 8443 available on the server’s private IPv4 address for HTTPS controls.
 
-## Private installation over SSH
+### Download and verify v0.19
 
-Use the Linux account that will maintain DEEP. You need Git, the OpenSSH client and read access to this repository. If the server already has an authorized SSH key, skip the key setup.
+Run this block in Bash on the Linux server under the account you will use for maintenance. No Git setup or SSH key is required.
 
-### Set up read access if needed
-
-1. On the server, run `mkdir -p -m 700 "$HOME/.ssh"`, then generate a dedicated key with `ssh-keygen -t ed25519 -f "$HOME/.ssh/deep_diastema"`. Use an unused filename and keep the private key on the server.
-2. In this repository, open **Settings → Deploy keys → Add deploy key**. Paste only the contents of `~/.ssh/deep_diastema.pub`, leave **Allow write access** unchecked and click **Add key**. See [GitHub’s deploy key guide](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys).
-3. To use that key in this terminal, run `export GIT_SSH_COMMAND='ssh -i ~/.ssh/deep_diastema -o IdentitiesOnly=yes'`. On first connection, compare the host fingerprint with [GitHub’s published fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints) before accepting it.
-
-### Clone, verify and install
-
-Run this block in Bash for a fresh installation. It stops if the destination exists, cloning fails or the checksum does not match. The installer asks you to verify the station and private network before you retype the server IP to confirm.
-
-```bash
-(
-  set -eu
-  umask 077
-  dest="$HOME/deep-diastema"
-  if [ -e "$dest" ] || [ -L "$dest" ]; then
-    printf 'Already exists: %s\n' "$dest" >&2
-    exit 1
-  fi
-  git clone --depth 1 --branch main --single-branch \
-    git@github.com:radiodeepunderground/deep-diastema.git "$dest"
-  cd "$dest"
-  git rev-parse HEAD
-  sha256sum -c deep.sh.sha256
-  bash deep.sh install
-)
-```
-
-After installation, run `cd "$HOME/deep-diastema" && bash deep.sh check`. Save the new web password and certificate fingerprint. Verify **RDU Signature Deep Punch** and the −2.7 dBTP ceiling in the dashboard. Check both decoded MP3 streams separately.
-
-If you used a temporary deploy key, remove it from GitHub after the download is verified. Run `unset GIT_SSH_COMMAND` if you set it above. Keep the generated `maintenance-*` directory private and out of Git.
-
-## Manual download
-
-Download [deep.sh](deep.sh) and [deep.sh.sha256](deep.sh.sha256) from the same commit using GitHub’s **Download raw file** button.
-
-1. Use the same Linux account for installation and maintenance. Create a private directory with `mkdir -m 700 "$HOME/deep-diastema"` and copy both files there. If the directory already exists, inspect it before proceeding. Run `cd "$HOME/deep-diastema"` and `sha256sum -c deep.sh.sha256`. Continue only if it reports `deep.sh: OK`.
-2. From that directory, run `bash deep.sh install`. Check the station and private network shown, then retype the server’s IP address to confirm.
-3. The installer activates DEEP and saves **RDU Signature Deep Punch** as the startup preset. No manual Liquidsoap edits are needed. Keep the web password, HTTPS fingerprint, maintenance directory and script safe.
-4. Run `bash deep.sh check`. Verify the preset and the −2.7 dBTP ceiling in the web controls, then check both decoded streams. Measure decoded peaks separately.
-
-The first check may report two pending mounts. They take effect when the container is recreated with the Compose override loaded. A restart alone won’t apply them. Run the check again after recreation.
-
-## Install from the Linux terminal
-
-**Public releases only.** The command below needs a public GitHub release with the matching `deep.sh` asset. For the private repository, use the [SSH instructions](#private-installation-over-ssh) above. You can also [build locally](docs/Linux.md#build-locally).
-
-Run this block in Bash on the Linux server under the account you will use for maintenance. It verifies the download before creating `~/deep-diastema` and stops if that directory already exists.
+The command downloads `deep.sh` from the [latest public release](https://github.com/radiodeepunderground/deep-diastema/releases/latest) and verifies the v0.19 SHA-256 before creating the private directory `~/deep-diastema`. It stops if the release is unavailable, the checksum differs or the directory already exists.
 
 ```bash
 (
@@ -105,14 +52,28 @@ Run this block in Bash on the Linux server under the account you will use for ma
   trap 'rm -f -- "$tmp"' EXIT
   curl -fsSL --proto '=https' --proto-redir '=https' \
     https://github.com/radiodeepunderground/deep-diastema/releases/latest/download/deep.sh -o "$tmp"
-  printf '%s  %s\n' '46b37e73e840261c4b24ba0acd70612b48e5056beb6a5c89158933be0f33acc2' "$tmp" | sha256sum -c -
+  printf '%s  %s\n' '5d288e641167e217ea3487b903622fd6654ce809dbe627e0127e06675407df8f' "$tmp" | sha256sum -c -
   mkdir -m 700 deep-diastema
   mv "$tmp" deep-diastema/deep.sh
   bash deep-diastema/deep.sh install
 )
 ```
 
-Confirm the server IP when prompted. Keep the credentials and run `cd "$HOME/deep-diastema" && bash deep.sh check` after installation.
+Check the station name and private network, then retype the server IP to confirm. The installer configures Liquidsoap and saves **RDU Signature Deep Punch** as the startup preset. Keep the web password, HTTPS fingerprint, original script and maintenance directory.
+
+If you prefer to transfer the files yourself, download [deep.sh](deep.sh) and [deep.sh.sha256](deep.sh.sha256) from the same revision and follow the [manual installation steps](docs/Linux.md#build-locally).
+
+## Open DEEP in your browser
+
+After installation, open a browser on the same private network and go to **`https://<server-ip>:8443/`**.
+
+The installer prints the exact address and certificate fingerprint. Compare the fingerprint before you [sign in](docs/Linux.md#open-the-web-dashboard). To display the address again and check the installation, run this command on the server.
+
+```bash
+cd "$HOME/deep-diastema" && bash deep.sh check
+```
+
+Check the preset and the −2.7 dBTP ceiling in the dashboard. Verify both decoded MP3 streams and measure their peaks separately. If two mounts are pending, follow the [container recreation notes](docs/Linux.md#confirm-and-check-the-installation).
 
 ## Linux commands
 
@@ -134,7 +95,7 @@ Run these commands from `~/deep-diastema` as the original installation user. Sav
 
 ### Remove DEEP or start fresh
 
-Back up the station and any settings you want to keep outside the DEEP directories. Start with the matching `--dry-run` command and check the station name and address. **If DEEP is installed, both removal commands recreate the AzuraCast service and interrupt its streams.** Schedule downtime and verify both streams afterwards.
+Keep the original installer for maintenance. Purge checks the installed files against the copy embedded in that script. Back up the station and any settings you want to keep outside the DEEP directories. Start with the matching `--dry-run` command and check the station name and address. **If DEEP is installed, both removal commands recreate the AzuraCast service and interrupt its streams.** Schedule downtime and verify both streams afterwards.
 
 - **Keep your presets.** Run `bash deep.sh uninstall` and retype the station short name. The retained files will block a fresh installation.
 - **Erase DEEP permanently.** Run `bash deep.sh purge` and type `PURGE` followed by a space and the exact station short name. This deletes the startup settings, presets, credentials, dashboard volumes, local dashboard image tag, DEEP binaries, saved Compose override, maintenance kit and recovery files. You can also run it after `uninstall` to erase the remaining data without another restart.
@@ -144,7 +105,7 @@ Purge expects a single recognized maintenance kit and a standard Compose install
 
 ## What we’ve measured
 
-On one existing station, we measured both MP3 streams after decoding, first for six minutes and then for three. We set the limiter ceiling to −2.7 dBTP and applied the gains below after DEEP.
+With an earlier build, we measured both MP3 streams on one station after decoding, first for six minutes and then for three. We set the limiter ceiling to −2.7 dBTP and applied the gains below after DEEP.
 
 | MP3 stream | Gain before encoding | Highest decoded true peak |
 | --- | ---: | ---: |
@@ -155,14 +116,9 @@ Other tracks may peak higher. To judge kick attack and bass definition, we still
 
 ## Compatibility & Testing
 
-We ran four tests with silent sources on isolated AzuraCast stations.
+We tested earlier development builds on isolated AzuraCast stations using silence. The [validation notes](docs/Validation.md#isolated-station-trials) record four trials covering installation, container recreation, an AzuraCast upgrade, removal and reinstallation. The station tests verified settings and stream formats.
 
-- **Private installation over SSH.** We cloned [commit 9889888](https://github.com/radiodeepunderground/deep-diastema/commit/98898883c5f4993ef3e298f059c0da7b95c008fb) directly from Linux using a temporary read-only deploy key. We verified the checksum, revoked the key and confirmed that GitHub denied further access. After installation and container recreation, all 35 settings matched the preset and both MP3 outputs were available.
-- **First installation.** On Ubuntu 24.04 with Liquidsoap 2.4.7, we installed DEEP on a fresh station and recreated the container using the same image. All 35 preset settings were intact and both MP3 outputs ran at 128 and 256 kbps.
-- **AzuraCast upgrade.** We upgraded from 0.24.0 to 0.24.1 with Liquidsoap 2.4.6 on both versions. All 35 saved settings and both presets survived the upgrade. We verified both MP3 outputs and switched DEEP off and back on without manually editing Liquidsoap.
-- **Purge and reinstall.** With Liquidsoap 2.4.7, we verified that purge restored the original AutoDJ settings and preserved the main Compose file and AzuraCast volumes. Reinstallation created a new certificate and new DEEP volumes. After container recreation, all 35 settings matched the startup preset and both stereo MP3 outputs ran at 44.1 kHz. A separate purge after uninstall left the station processes running.
-
-These results apply to the development builds tested. They don’t guarantee compatibility with the latest revision, other AzuraCast versions or a Liquidsoap upgrade. The silent tests verified operation and stream formats. Assessing musical dynamics and decoded peaks requires real program audio.
+For the v0.19 installer, the offline suite checks the terminal instructions, dashboard, installation recovery, removal and purge with simulated station responses. Test this exact build off air before using it on a live station. Listening comparisons at matched loudness and measurements of both decoded streams are still needed.
 
 ## Development
 
@@ -199,6 +155,4 @@ The Linux installer bundles the source and license. No station data, recordings 
 
 ## Built with independent stations in mind
 
-We plan to release DEEP as free, open-source software, supported by voluntary donations. The Linux kit includes the GPL-3.0-only license. We haven’t chosen a donation platform yet.
-
-When testing opens, we’d love to hear from other stations. Which transition still makes you reach for the volume knob?
+If you try DEEP on your station, tell us which transition still makes you reach for the volume knob. Include your AzuraCast and Liquidsoap versions and the preset you used.
