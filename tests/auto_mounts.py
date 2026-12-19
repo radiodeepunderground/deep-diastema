@@ -28,11 +28,21 @@ with tempfile.TemporaryDirectory() as work:
     info = {"Id": "before", "Image": "image", "State": {"Running": True},
             "Config": {"Labels": labels}}
     plain = {"services": {"web": {"image": "local"}}}
-    p = dict(cid="before", image="image", main=main, service="web", raw=raw,
-             active=False, model=plain, overlay=overlay)
+    p = {
+        "cid": "before",
+        "image": "image",
+        "main": main,
+        "service": "web",
+        "raw": raw,
+        "active": False,
+        "model": plain,
+        "overlay": overlay,
+    }
     targets = {dest: (base / Path(dest).name, "digest") for dest in mounts.TARGETS}
-    binds = [dict(Destination=dest, Type="bind", RW=False, Source=str(src))
-             for dest, (src, _) in targets.items()]
+    binds = [
+        {"Destination": dest, "Type": "bind", "RW": False, "Source": str(src)}
+        for dest, (src, _) in targets.items()
+    ]
     mounts.check_mounted({"Mounts": binds}, targets)
     for bad in (binds[:1], binds + binds, [binds[0], dict(binds[1], RW=True)],
                 [binds[0], dict(binds[1], Source="other")]):

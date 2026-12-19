@@ -2,7 +2,9 @@
 
 **DEEP DIASTEMA V1** is Radio Deep Underground’s first broadcast processing plug-in. It’s designed for independent stations that use AzuraCast to stream **deep house and other electronic music**.
 
-**Linux Server Edition 0.19** · DSP 0.11.0 · [GPL-3.0-only](LICENSE)
+**Linux Server Edition 0.19.1 · Draft** · DSP 0.11.0 · [GPL-3.0-only](LICENSE)
+
+**Testing v0.19.1** — Use the included `deep.sh` and `deep.sh.sha256` with the [local installation procedure](docs/Linux.md#build-locally). The public v0.19 download below is a separate build. Keep the script that created each installation for maintenance.
 
 [Install v0.19 on Linux](#install-v019-on-linux) · [Open the dashboard](#open-deep-in-your-browser) · [Check compatibility](#compatibility--testing)
 
@@ -68,11 +70,11 @@ Check the station name and private network, then retype the server IP to confirm
 For a manual installation, download [deep.sh](https://github.com/radiodeepunderground/deep-diastema/releases/download/v0.19/deep.sh) and [deep.sh.sha256](https://github.com/radiodeepunderground/deep-diastema/releases/download/v0.19/deep.sh.sha256) together. In a new private `~/deep-diastema` directory, run `sha256sum -c deep.sh.sha256` before `bash deep.sh install`. Continue only if the result is `deep.sh: OK`.
 
 <details>
-<summary>Alternative for users following the latest release</summary>
+<summary>Verify v0.19.1 after it becomes the latest public release</summary>
 
 ## Install from the Linux terminal
 
-This alternative resolves the [latest GitHub release](https://github.com/radiodeepunderground/deep-diastema/releases/latest) and checks the downloaded file against the SHA-256 below. If the latest release changes, the check can fail. For v0.19, use the [version-specific command](#install-v019-on-linux) above. Run only one installation method.
+Use this command only after v0.19.1 becomes the latest release. It resolves the [latest GitHub release](https://github.com/radiodeepunderground/deep-diastema/releases/latest) and checks the downloaded file against the SHA-256 below. If the latest release changes, the check can fail. For v0.19, use the [version-specific command](#install-v019-on-linux) above. Run only one installation method.
 
 ```bash
 (
@@ -81,7 +83,7 @@ This alternative resolves the [latest GitHub release](https://github.com/radiode
   cd "$HOME"
   tmp=$(mktemp .deep-XXXXXXXX)
   trap 'rm -f -- "$tmp"' EXIT
-  sha=034d8365f3be6502d595abe041229f97d244bd8eea18d6e03fae4ff38b2f6494
+  sha=33f50e5b28a639670809061e68290a746196ac18dbdfd077449b03d73e77e3f6
   repo=https://github.com/radiodeepunderground/deep-diastema
   url=$(curl -fsS --proto '=https' -o /dev/null -w '%{redirect_url}' \
     "$repo/releases/latest/download/deep.sh")

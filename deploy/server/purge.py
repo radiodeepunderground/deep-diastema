@@ -22,11 +22,25 @@ BEFORE_AUTO_MOUNTS = {
 }
 TAG = svc.NAME + ":local"
 VOLUMES = [svc.NAME + suffix for suffix in ("-keys", "-data")]
-OUTPUTS = """
-activate.liq cert.log check deepdiastemaserver.so rdu-control-016 rdu-watch-016
-returned.html settings.h private/bank.json private/cert.pem private/fingerprint
-site/LICENSE site/app.py site/index16.html site/Dockerfile site/server.py site/preset_bank.py
-""".split()
+OUTPUTS = [
+    "activate.liq",
+    "cert.log",
+    "check",
+    "deepdiastemaserver.so",
+    "rdu-control-016",
+    "rdu-watch-016",
+    "returned.html",
+    "settings.h",
+    "private/bank.json",
+    "private/cert.pem",
+    "private/fingerprint",
+    "site/LICENSE",
+    "site/app.py",
+    "site/index16.html",
+    "site/Dockerfile",
+    "site/server.py",
+    "site/preset_bank.py",
+]
 
 
 def inventory(root, allowed):
@@ -166,7 +180,7 @@ def inspect(host, network):
         cmd = ["docker", "exec", cid]
         run(*cmd, "sh", "-ec", 'for f do test ! -e "$f"; done', "sh", *svc.TARGETS)
         text = run(*cmd, "cat", f"/var/azuracast/stations/{slug}/config/liquidsoap.liq")
-        require(not re.search("deepdiastema|rdu_mp3_gain|rdu_trim_mp3_", text, re.I)
+        require(not re.search("deepdiastema|rdu_mp3_gain|rdu_trim_mp3_", text, re.IGNORECASE)
                 and "_backend" in run(*cmd, "sh", "-c",
                     "supervisorctl status | grep '_backend .*RUNNING'"), "Vérifier AutoDJ.")
         p = None
