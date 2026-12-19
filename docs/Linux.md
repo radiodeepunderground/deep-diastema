@@ -12,7 +12,7 @@ After confirmation the installer recreates the AzuraCast service, interrupting a
 
 ## Install from GitHub
 
-Use the [terminal commands](../README.md#install-from-the-linux-terminal) to download the verified installer directly from the public repository. The command uses a fixed commit and installs the script at `~/deep-diastema/deep.sh`. You do not need Git or a GitHub account. If the digest differs, stop and check the download.
+Use the [terminal commands](../README.md#install-from-the-linux-terminal) to download the verified installer directly from the latest GitHub release. It resolves the latest release URL and uses the expected digest in the download URL to distinguish updated assets. The command checks the SHA-256 pinned in the README and installs the script at `~/deep-diastema/deep.sh`. You do not need Git or a GitHub account. If the digest differs, stop and check the download.
 
 ## Build locally
 
