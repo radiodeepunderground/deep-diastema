@@ -14,8 +14,19 @@ awk '/^## Install from the Linux terminal/{section=1}
 test -s "$tmp/commands"
 
 curl(){
+    local repo=https://github.com/radiodeepunderground/deep-diastema
+    if [[ $1 == -fsS ]]; then
+        [[ $2 == --proto && $3 == '=https' && $4 == -o && $5 == /dev/null ]]
+        [[ $6 == -w && $7 == '%{redirect_url}' && $8 == "$repo/releases/latest/download/deep.sh" ]]
+        if [[ $scenario == wrong_redirect ]]; then
+            echo "https://example.invalid/deep.sh"
+        else
+            echo "$repo/releases/download/test-version/deep.sh"
+        fi
+        return 0
+    fi
     [[ $1 == -fsSL && $2 == --proto && $3 == '=https' && $4 == --proto-redir && $5 == '=https' ]]
-    [[ $6 == https://raw.githubusercontent.com/radiodeepunderground/deep-diastema/1b83924dc8c3eaf19bacdbf15f7fd16f3ba2f9ed/deep.sh ]]
+    [[ $6 == "$repo/releases/download/test-version/deep.sh?sha256=$(sha256sum "$asset" | cut -d' ' -f1)" ]]
     [[ $7 == -o ]]
     case "$scenario" in
         missing) return 22 ;;
@@ -29,7 +40,7 @@ bash(){
     printf 'install\n' >> "$HOME/invocations"
 }
 export -f curl bash
-for scenario in missing damaged valid; do
+for scenario in wrong_redirect missing damaged valid; do
     export scenario
     if /bin/bash "$tmp/commands" > "$tmp/output" 2>&1; then
         [[ $scenario == valid ]]
