@@ -2,9 +2,9 @@
 
 **DEEP DIASTEMA V1** is Radio Deep Underground’s first broadcast processing plug-in. It’s designed for independent stations that use AzuraCast to stream **deep house and other electronic music**.
 
-**Linux Server Edition 0.19 · Installer v0.19.1** · DSP 0.11.0 · [GPL-3.0-only](LICENSE)
+**Linux Server Edition 0.19 · Installer v0.19.2** · DSP 0.11.0 · [GPL-3.0-only](LICENSE)
 
-[Install v0.19.1 on Linux](#install-v0191-on-linux) · [Open the dashboard](#open-deep-in-your-browser) · [Check compatibility](#compatibility--testing)
+[Install v0.19.2 on Linux](#install-v0192-on-linux) · [Open the dashboard](#open-deep-in-your-browser) · [Check compatibility](#compatibility--testing)
 
 ![DEEP web controls in Smart mode with the RDU Signature Deep Punch preset, spectrum, stereo scope and output meters](assets/deep-diastema-web.png)
 
@@ -26,7 +26,7 @@ DEEP runs on the Linux server as a separate LADSPA plug-in with its own web cont
 
 The current kit targets one AzuraCast station running Docker Compose and Liquidsoap 2.4.x, with shared MP3 encoders at 256 and 128 kbps and no other broadcast processor active.
 
-## Install v0.19.1 on Linux
+## Install v0.19.2 on Linux
 
 > **Schedule downtime before installing.** Back up the station, Compose files and current processor settings. After confirmation, `bash deep.sh install` automatically recreates the AzuraCast container. **All streams on that service will be interrupted.** In our [v0.19.1 test](#compatibility--testing), both MP3 streams were unavailable locally for **about 11–12 seconds** during container recreation. Allow extra time and test off air first.
 
@@ -39,11 +39,11 @@ For a fresh installation, DEEP keeps the current local AzuraCast image and stati
 - One running AzuraCast station with persistent configuration, Liquidsoap 2.4.x and two MP3 outputs using `libmp3lame` at 128 and 256 kbps. DEEP uses shared encoders for both.
 - No pending station changes, an empty Liquidsoap custom field before the encoders, and TCP port 8443 available on the server’s private IPv4 address for HTTPS controls.
 
-### Download and verify v0.19.1
+### Download and verify v0.19.2
 
-Download the installer from [v0.19.1](https://github.com/radiodeepunderground/deep-diastema/releases/tag/v0.19.1). This release changes installation only. The dashboard still displays 0.19. Existing stations do not need to reinstall DEEP.
+Download the installer from [v0.19.2](https://github.com/radiodeepunderground/deep-diastema/releases/tag/v0.19.2). This maintenance release cleans up the purge script and its tests. The DSP is unchanged and the dashboard still displays 0.19. Existing stations do not need to reinstall DEEP.
 
-Run this block in Bash on the Linux server under the account you will use for maintenance. No GitHub account, Git installation or SSH key is required. The URL and checksum are fixed to v0.19.1. The command stops if the download fails, the checksum differs or `~/deep-diastema` already exists.
+Run this block in Bash on the Linux server under the account you will use for maintenance. No GitHub account, Git installation or SSH key is required. The URL and checksum are fixed to v0.19.2. The command stops if the download fails, the checksum differs or `~/deep-diastema` already exists.
 
 ```bash
 (
@@ -52,9 +52,9 @@ Run this block in Bash on the Linux server under the account you will use for ma
   cd "$HOME"
   tmp=$(mktemp .deep-XXXXXXXX)
   trap 'rm -f -- "$tmp"' EXIT
-  sha=c7a0e4637ad8172d4712f65ca25f19b6322302caa2524b02747a75de80c9529d
+  sha=e4c7101dd78d9f8e2feb1fe6ca5f1539a5183fb0de0110131703408fb40114a7
   repo=https://github.com/radiodeepunderground/deep-diastema
-  url="$repo/releases/download/v0.19.1/deep.sh"
+  url="$repo/releases/download/v0.19.2/deep.sh"
   curl -fsSL --proto '=https' --proto-redir '=https' "$url?sha256=$sha" -o "$tmp"
   printf '%s  %s\n' "$sha" "$tmp" | sha256sum -c -
   mkdir -m 700 deep-diastema
@@ -65,7 +65,7 @@ Run this block in Bash on the Linux server under the account you will use for ma
 
 Check the station name and private network, then retype the server IP to confirm. The installer configures Liquidsoap and saves **RDU Signature Deep Punch** as the startup preset. Keep the web password, HTTPS fingerprint, original script and maintenance directory.
 
-For a manual installation, download [deep.sh](https://github.com/radiodeepunderground/deep-diastema/releases/download/v0.19.1/deep.sh) and [deep.sh.sha256](https://github.com/radiodeepunderground/deep-diastema/releases/download/v0.19.1/deep.sh.sha256) together. In a new private `~/deep-diastema` directory, run `sha256sum -c deep.sh.sha256` before `bash deep.sh install`. Continue only if the result is `deep.sh: OK`.
+For a manual installation, download [deep.sh](https://github.com/radiodeepunderground/deep-diastema/releases/download/v0.19.2/deep.sh) and [deep.sh.sha256](https://github.com/radiodeepunderground/deep-diastema/releases/download/v0.19.2/deep.sh.sha256) together. In a new private `~/deep-diastema` directory, run `sha256sum -c deep.sh.sha256` before `bash deep.sh install`. Continue only if the result is `deep.sh: OK`.
 
 <details>
 <summary>Alternative for users following the latest release</summary>
@@ -74,7 +74,7 @@ For a manual installation, download [deep.sh](https://github.com/radiodeepunderg
 
 > **Plan for a stream interruption.** During our [v0.19.1 test](#compatibility--testing), the full installation took 1 minute 43 seconds. Local MP3 requests failed for 11.50 s at 128 kbps and 10.50 s at 256 kbps. Allow extra time for listeners to reconnect.
 
-This alternative resolves the [latest GitHub release](https://github.com/radiodeepunderground/deep-diastema/releases/latest) and checks the downloaded file against the SHA-256 below. If the latest release changes, the check can fail. For v0.19.1, use the [version-specific command](#install-v0191-on-linux) above. Run only one installation method.
+This alternative resolves the [latest GitHub release](https://github.com/radiodeepunderground/deep-diastema/releases/latest) and checks the downloaded file against the SHA-256 below. If the latest release changes, the check can fail. For v0.19.2, use the [version-specific command](#install-v0192-on-linux) above. Run only one installation method.
 
 ```bash
 (
@@ -83,7 +83,7 @@ This alternative resolves the [latest GitHub release](https://github.com/radiode
   cd "$HOME"
   tmp=$(mktemp .deep-XXXXXXXX)
   trap 'rm -f -- "$tmp"' EXIT
-  sha=c7a0e4637ad8172d4712f65ca25f19b6322302caa2524b02747a75de80c9529d
+  sha=e4c7101dd78d9f8e2feb1fe6ca5f1539a5183fb0de0110131703408fb40114a7
   repo=https://github.com/radiodeepunderground/deep-diastema
   url=$(curl -fsS --proto '=https' -o /dev/null -w '%{redirect_url}' \
     "$repo/releases/latest/download/deep.sh")
@@ -166,7 +166,7 @@ The first `bash deep.sh check` reported zero discrepancies. Both read-only mount
 
 The station used silence. See the [validation notes](docs/Validation.md#isolated-station-trials) for earlier trials.
 
-For the v0.19.1 installer, the offline suite checks the terminal instructions, dashboard, installation recovery, removal and purge with simulated station responses. Test this exact build off air before using it on a live station. Listening comparisons at matched loudness and measurements of both decoded streams are still needed.
+The timings above apply to v0.19 and v0.19.1. We tested v0.19.2 offline only. The suite checks the terminal instructions, dashboard, installation recovery, removal and purge with simulated station responses. Test this exact build off air before using it on a live station. Listening comparisons at matched loudness and measurements of both decoded streams are still needed.
 
 ## Development
 
