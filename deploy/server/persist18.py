@@ -159,6 +159,35 @@ def check_mounted(info, paths):
                 "Montage DEEP absent ou modifiable.")
 
 
+def observe_shutdown(cid):
+    # Supervisor may wait for its next event-loop tick between process groups.
+    # Read state on the old container only. Never signal or stop a service.
+    observer = """
+import socket, time, xmlrpc.client
+from supervisor.xmlrpc import Faults, SupervisorTransport
+
+socket.setdefaulttimeout(0.5)
+transport = SupervisorTransport(None, None, "unix:///var/run/supervisor.sock")
+proxy = xmlrpc.client.ServerProxy("http://localhost", transport=transport)
+deadline = time.monotonic() + 10
+while time.monotonic() < deadline:
+    try:
+        proxy.supervisor.getState()
+    except xmlrpc.client.Fault as exc:
+        if exc.faultCode != Faults.SHUTDOWN_STATE:
+            break
+    except (OSError, xmlrpc.client.Error):
+        break
+    time.sleep(0.1)
+"""
+    try:
+        sp.run(["docker", "exec", "-d", cid, "/usr/bin/timeout", "12",
+                "/usr/bin/python3", "-I", "-c", observer],
+               capture_output=True, timeout=3, check=True)
+    except (OSError, sp.SubprocessError):
+        print("Observation facultative indisponible. Arrêt standard.", file=sys.stderr)
+
+
 def activate(info, main, service, host, network):
     # The original AutoDJ settings are still active throughout this transaction.
     original = main.read_bytes()
@@ -176,6 +205,7 @@ def activate(info, main, service, host, network):
         preflight(current, main, service)
         require(main.read_bytes() == original and overlay.read_bytes() == raw,
                 "Fichiers Compose modifiés.")
+        observe_shutdown(info["Id"])
         attempted = True
         uninstall.recreate(p, main, overlay)
         cid = uninstall.confirm_recovery(p, installing=True)
